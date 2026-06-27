@@ -1,0 +1,149 @@
+/* =================================================================
+   GLOBAL THEME  –  Blanco · Azul Eléctrico · Negro · Dorado
+   ================================================================= */
+@import "@angular/material/prebuilt-themes/indigo-pink.css";
+
+/* Google Font */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+/* ---- Tokens globales ---- */
+:root {
+  --blue:       #0047ff;
+  --electric:   #0047ff;
+  --blue-mid:   #1a6aff;
+  --blue-light: #4d8fff;
+  --blue-pale:  #e8f0ff;
+  --blue-ghost: #f0f5ff;
+  --gold:       #c9a84c;
+  --gold-light: #e0bb6a;
+  --gold-dark:  #9a7828;
+  --gold-pale:  #fdf6e3;
+  --black:      #0a0c14;
+  --ink:        #1a1f35;
+  --slate:      #64748b;
+  --white:      #ffffff;
+  --surface:    #f7f9ff;
+  --border:     rgba(0,71,255,0.12);
+  --border-gold:rgba(201,168,76,0.28);
+
+  /* Breakpoints de referencia */
+  --bp-mobile:  767px;
+  --bp-tablet:  1023px;
+  --content-pad: clamp(12px, 3vw, 24px);
+  --touch-min: 44px;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+* { box-sizing: border-box; }
+img, svg { max-width: 100%; height: auto; }
+
+/* ---- Scrollbar ---- */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #f0f5ff; }
+::-webkit-scrollbar-thumb {
+  background: rgba(0,71,255,0.2);
+  border-radius: 6px;
+  border: 2px solid #f0f5ff;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(0,71,255,0.4); }
+
+@media (max-width: 640px) { ::-webkit-scrollbar { width: 5px; height: 5px; } }
+
+/* ---- Dialog panel – fondo transparente ---- */
+.asistencia-dialog-panel .mat-mdc-dialog-surface,
+.asistencia-dialog-panel .mdc-dialog__surface {
+  background: transparent !important;
+  border-radius: 18px !important;
+  padding: 0 !important;
+  box-shadow: 0 30px 70px rgba(0,0,0,0.25) !important;
+  overflow: hidden !important;
+}
+
+.asistencia-dialog-panel .mat-mdc-dialog-container {
+  padding: 0 !important;
+}
+
+.asistencia-dialog-backdrop {
+  background: rgba(10,12,20,0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* ---- Snackbar éxito ---- */
+.snack-ok {
+  --mdc-snackbar-container-color: #15803d;
+  --mat-mdc-snack-bar-button-color: #fff;
+  --mdc-snackbar-supporting-text-color: #fff;
+}
+
+/* ---- Tablas responsivas (scroll horizontal) ---- */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.table-wrap table {
+  min-width: 640px;
+}
+
+/* ---- Diálogos Material en móvil/tablet ---- */
+@media (max-width: 1023px) {
+  .cdk-overlay-pane.mat-mdc-dialog-panel {
+    max-width: 95vw !important;
+  }
+  .mat-mdc-dialog-container .mdc-dialog__surface {
+    max-height: 90vh !important;
+    overflow-y: auto !important;
+  }
+}
+
+/* ---- Botones táctiles ---- */
+@media (max-width: 767px) {
+  .mat-mdc-icon-button {
+    width: var(--touch-min) !important;
+    height: var(--touch-min) !important;
+    padding: 10px !important;
+  }
+  .mat-mdc-button, .mat-mdc-unelevated-button, .mat-mdc-outlined-button {
+    min-height: var(--touch-min);
+  }
+}
+
+/* ---- Safe area (notch / barra inferior) ---- */
+@supports (padding: env(safe-area-inset-bottom)) {
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+}
+
+/* ---- Formularios y tablas anchas (compartido entre páginas) ---- */
+.tabla-scroll {
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 1023px) {
+  .form-shell {
+    border-radius: 12px;
+  }
+}
+
+@media (max-width: 767px) {
+  .form-shell {
+    border-radius: 10px;
+  }
+  .fecha-info {
+    margin-left: 14px !important;
+    margin-right: 14px !important;
+    font-size: 12px;
+  }
+}

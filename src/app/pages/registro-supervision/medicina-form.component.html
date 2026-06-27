@@ -1,0 +1,341 @@
+<div class="form-shell">
+  <div class="form-header">
+    <button mat-stroked-button type="button" class="btn-volver" (click)="volver.emit()">
+      <mat-icon>arrow_back</mat-icon>
+      Unidades
+    </button>
+    <div class="unit-badge">
+      <span class="code">{{ acronimo.uuhh }}</span>
+      <span class="desc">{{ acronimo.uuhhdesc }}</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="meta-row">
+      <label class="date-label">
+        <span>Fecha del reporte</span>
+        <input type="date" [value]="fechaReporte" (change)="cambiarFecha($event)" />
+      </label>
+    </div>
+  </div>
+
+  <div class="turno-bar">
+    <span class="turno-label">Turno del reporte — {{ fechaReporte }}</span>
+    <div class="turno-btns">
+      @for (t of turnos; track t.value) {
+        <button
+          type="button"
+          class="turno-btn"
+          [class.turno-m]="t.value === 'M'"
+          [class.turno-t]="t.value === 'T'"
+          [class.turno-n]="t.value === 'N'"
+          [class.turno-7]="t.value === '7'"
+          [class.active]="turnoSeleccionado() === t.value"
+          [class.con-datos]="turnoTieneDatos(t.value)"
+          (click)="seleccionarTurno(t.value)"
+        >
+          <strong>{{ t.label }}</strong>
+          <small>{{ t.desc }}</small>
+          @if (turnoTieneDatos(t.value)) {
+            <span class="turno-badge">Registrado</span>
+          }
+        </button>
+      }
+    </div>
+    @if (tieneDatos()) {
+      <div class="estado-cargado">
+        <mat-icon>cloud_done</mat-icon>
+        Datos cargados del turno {{ turnoLabel() }} — visible para todos los usuarios
+      </div>
+    } @else {
+      <div class="estado-nuevo">
+        <mat-icon>note_add</mat-icon>
+        Sin registro para este turno — inicia en cero para la fecha {{ fechaReporte }}
+      </div>
+    }
+    <span class="turno-hint">Reporte diario por turno: Mañana (M), Tarde (T), Noche (N)</span>
+  </div>
+
+  @if (cargando()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="guardar()">
+    <!-- CAMAS -->
+    <section class="form-section">
+      <div class="section-head">
+        <mat-icon>hotel</mat-icon>
+        <h3>Camas</h3>
+        <span class="turno-tag">Turno {{ turnoSeleccionado() }} · {{ turnoLabel() }}</span>
+      </div>
+      <div class="field-grid cols-3">
+        <mat-form-field appearance="outline">
+          <mat-label>Tropa</mat-label>
+          <input matInput type="number" min="0" formControlName="camasTropa" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Capacidad</mat-label>
+          <input matInput type="number" min="0" formControlName="camasCapacidad" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Inoperativas</mat-label>
+          <input matInput type="number" min="0" formControlName="camasInoperativas" />
+        </mat-form-field>
+      </div>
+    </section>
+
+    <!-- PACIENTES -->
+    <section class="form-section">
+      <div class="section-head">
+        <mat-icon>people</mat-icon>
+        <h3>Pacientes</h3>
+        <span class="turno-tag">Turno {{ turnoSeleccionado() }}</span>
+      </div>
+      <div class="field-grid cols-1">
+        <mat-form-field appearance="outline" class="total-pacientes-calc">
+          <mat-label>N° Total pacientes</mat-label>
+          <input matInput type="number" min="0" formControlName="pacientesTotal" readonly />
+        </mat-form-field>
+      </div>
+      <p class="sub-label">Grado de dependencia — Turno {{ turnoSeleccionado() }}</p>
+      <div class="field-grid cols-4">
+        <mat-form-field appearance="outline">
+          <mat-label>Nivel I</mat-label>
+          <input matInput type="number" min="0" formControlName="depNivelI" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Nivel II</mat-label>
+          <input matInput type="number" min="0" formControlName="depNivelII" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Nivel III</mat-label>
+          <input matInput type="number" min="0" formControlName="depNivelIII" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Nivel IV</mat-label>
+          <input matInput type="number" min="0" formControlName="depNivelIV" />
+        </mat-form-field>
+      </div>
+    </section>
+
+    <!-- ESTADÍSTICA -->
+    <section class="form-section">
+      <div class="section-head">
+        <mat-icon>bar_chart</mat-icon>
+        <h3>Estadística</h3>
+        <span class="turno-tag">Turno {{ turnoSeleccionado() }}</span>
+      </div>
+      <div class="field-grid cols-6">
+        <mat-form-field appearance="outline">
+          <mat-label>I (Ingresos)</mat-label>
+          <input matInput type="number" min="0" formControlName="estadIngresos" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>E - Alta</mat-label>
+          <input matInput type="number" min="0" formControlName="estadEgresosAlta" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>E - Fallecido</mat-label>
+          <input matInput type="number" min="0" formControlName="estadEgresosFallecido" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>TA (Traslados)</mat-label>
+          <input matInput type="number" min="0" formControlName="estadTraslados" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>DE</mat-label>
+          <input matInput type="number" min="0" formControlName="estadDefunciones" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>LE</mat-label>
+          <input matInput type="number" min="0" formControlName="estadLe" />
+        </mat-form-field>
+      </div>
+    </section>
+
+    <!-- INFECTOS -->
+    <section #seccionInfectos id="seccion-infectos" class="form-section seccion-infectos" [class.focus-infectos]="enfocarInfectos">
+      <div class="section-head">
+        <mat-icon>coronavirus</mat-icon>
+        <h3>Infectos</h3>
+        <span class="turno-tag">Turno {{ turnoSeleccionado() }}</span>
+      </div>
+      <div class="field-grid cols-4">
+        <mat-form-field appearance="outline">
+          <mat-label>TBC</mat-label>
+          <input matInput type="number" min="0" formControlName="infTbc" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Hepatitis</mat-label>
+          <input matInput type="number" min="0" formControlName="infHepatitis" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>HIV</mat-label>
+          <input matInput type="number" min="0" formControlName="infHiv" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Leishmania</mat-label>
+          <input matInput type="number" min="0" formControlName="infLeishmania" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Malaria</mat-label>
+          <input matInput type="number" min="0" formControlName="infMalaria" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Dengue</mat-label>
+          <input matInput type="number" min="0" formControlName="infDengue" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>COVID</mat-label>
+          <input matInput type="number" min="0" formControlName="infCovid" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>ITS</mat-label>
+          <input matInput type="number" min="0" formControlName="infIts" />
+        </mat-form-field>
+      </div>
+    </section>
+
+    <!-- EVENTOS ADVERSOS -->
+    <section class="form-section">
+      <div class="section-head">
+        <mat-icon>warning</mat-icon>
+        <h3>Eventos adversos</h3>
+        <span class="turno-tag">Turno {{ turnoSeleccionado() }}</span>
+      </div>
+      <div class="field-grid cols-5">
+        <mat-form-field appearance="outline">
+          <mat-label>LPP</mat-label>
+          <input matInput type="number" min="0" formControlName="evLpp" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Flebitis</mat-label>
+          <input matInput type="number" min="0" formControlName="evFlebitis" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Caídas</mat-label>
+          <input matInput type="number" min="0" formControlName="evCaidas" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Fugas</mat-label>
+          <input matInput type="number" min="0" formControlName="evFugas" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>RAMS</mat-label>
+          <input matInput type="number" min="0" formControlName="evRams" />
+        </mat-form-field>
+      </div>
+    </section>
+
+    <!-- VÍAS EV -->
+    <section class="form-section">
+      <div class="section-head">
+        <mat-icon>medication_liquid</mat-icon>
+        <h3>Vías EV</h3>
+        <span class="turno-tag">Turno {{ turnoSeleccionado() }}</span>
+      </div>
+      <div class="field-grid cols-4">
+        <mat-form-field appearance="outline">
+          <mat-label>I. Continua</mat-label>
+          <input matInput type="number" min="0" formControlName="viaInfusionContinua" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>V. Salinas</mat-label>
+          <input matInput type="number" min="0" formControlName="viaVenoclisis" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>V. Central</mat-label>
+          <input matInput type="number" min="0" formControlName="viaCentral" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>C. Port</mat-label>
+          <input matInput type="number" min="0" formControlName="viaCateterPort" />
+        </mat-form-field>
+      </div>
+    </section>
+
+    <!-- RIESGO -->
+    <section class="form-section">
+      <div class="section-head">
+        <mat-icon>health_and_safety</mat-icon>
+        <h3>Riesgo</h3>
+        <span class="turno-tag">Turno {{ turnoSeleccionado() }}</span>
+      </div>
+      <div class="field-grid cols-4">
+        <mat-form-field appearance="outline">
+          <mat-label>LPP</mat-label>
+          <input matInput type="number" min="0" formControlName="riesgoLpp" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Caída</mat-label>
+          <input matInput type="number" min="0" formControlName="riesgoCaida" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Otros</mat-label>
+          <input matInput type="number" min="0" formControlName="riesgoOtros" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Suicidio</mat-label>
+          <input matInput type="number" min="0" formControlName="riesgoSuicidio" />
+        </mat-form-field>
+      </div>
+    </section>
+
+    <!-- PERSONAL PROGRAMADO -->
+    <section class="form-section">
+      <div class="section-head">
+        <mat-icon>badge</mat-icon>
+        <h3>Personal programado</h3>
+        <span class="turno-tag">Turno {{ turnoSeleccionado() }} · {{ turnoLabel() }}</span>
+      </div>
+      <div class="personal-programado-row">
+        @if (mostrarJefeEnTurno()) {
+          <mat-form-field appearance="outline">
+            <mat-label>Jefe de enfermería</mat-label>
+            <input matInput type="number" min="0" formControlName="persEnfJefe" />
+          </mat-form-field>
+        } @else {
+          <div class="campo-no-aplica" title="En cirugía el jefe no aplica en turno noche (N)">
+            <span class="no-aplica-label">Jefe de enfermería</span>
+            <span class="no-aplica-val">N/A</span>
+          </div>
+        }
+        <mat-form-field appearance="outline">
+          <mat-label>Asistente de enfermería</mat-label>
+          <input matInput type="number" min="0" formControlName="persEnfAsist" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>TCAS</mat-label>
+          <input matInput type="number" min="0" formControlName="persTcas" />
+        </mat-form-field>
+      </div>
+      <p class="sub-label personal-total-hint">
+        Total enfermeras turno {{ turnoSeleccionado() }}:
+        <strong>{{ totalEnfermerasTurno() }}</strong> (Jefe + Asistente)
+      </p>
+    </section>
+
+    @if (auditInfo()) {
+      <div class="audit-bar">
+        <mat-icon>history</mat-icon>
+        <span>Registrado por: <strong>{{ auditInfo()?.createdBy || '—' }}</strong></span>
+        <span>·</span>
+        <span>Última edición: <strong>{{ auditInfo()?.updatedBy || '—' }}</strong></span>
+      </div>
+    } @else if (!cargando()) {
+      <div class="audit-bar audit-nuevo">
+        <mat-icon>person_add</mat-icon>
+        <span>Nuevo registro — al guardar quedará visible para todos los supervisores</span>
+      </div>
+    }
+
+    <div class="form-actions">
+      <button mat-flat-button type="submit" class="btn-primary" [disabled]="guardando()">
+        @if (guardando()) {
+          Guardando...
+        } @else {
+          <mat-icon>save</mat-icon>
+          Guardar reporte turno {{ turnoSeleccionado() }}
+        }
+      </button>
+    </div>
+  </form>
+</div>

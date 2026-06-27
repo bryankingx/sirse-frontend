@@ -1,0 +1,440 @@
+:host {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  background: linear-gradient(135deg, #071233, #0a1c4d);
+  border-radius: 18px;
+  padding: 30px 28px;
+  color: #fff;
+  box-shadow: 0 16px 40px rgba(7, 18, 51, 0.25);
+  position: relative;
+  overflow: hidden;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 240px;
+  height: 100%;
+  background: radial-gradient(circle at 80% 20%, rgba(224, 187, 106, 0.18), transparent 60%);
+}
+.hero-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #e0bb6a, #9a7828);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.hero-icon mat-icon {
+  font-size: 38px;
+  width: 38px;
+  height: 38px;
+  color: #07142f;
+}
+.hero-text h1 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 800;
+}
+.hero-text p {
+  margin: 0;
+  color: #c2ceec;
+  font-size: 14px;
+}
+.roles {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.role-pill {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(224, 187, 106, 0.4);
+  color: #e0bb6a;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.dashboard-section {
+  margin-top: 24px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.dash-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.dash-head h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.dash-head p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--slate);
+}
+
+.filtros {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.presets {
+  display: flex;
+  gap: 6px;
+}
+.preset-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--slate);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.preset-btn.active,
+.preset-btn:hover {
+  border-color: var(--electric);
+  color: var(--electric);
+  background: rgba(0, 71, 255, 0.06);
+}
+.fecha-filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--slate);
+}
+.fecha-filtro input {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+}
+.btn-aplicar {
+  background: var(--electric) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  border-radius: 10px !important;
+  height: 40px !important;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+.kpi-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow: 0 6px 18px rgba(0, 71, 255, 0.04);
+}
+.kpi-card mat-icon {
+  color: var(--electric);
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+}
+.kpi-card.accent mat-icon { color: #c9a84c; }
+.kpi-card.warn mat-icon { color: #dc2626; }
+.kpi-val {
+  display: block;
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.1;
+}
+.kpi-lbl {
+  display: block;
+  font-size: 11px;
+  color: var(--slate);
+  margin-top: 2px;
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+.chart-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 14px 12px;
+  box-shadow: 0 8px 24px rgba(0, 71, 255, 0.04);
+  min-width: 0;
+  overflow: visible;
+}
+.chart-card.wide {
+  grid-column: span 2;
+}
+.chart-card h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.chart-wrap {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+.chart-wrap apx-chart {
+  display: block;
+  width: 100%;
+  min-width: 260px;
+}
+.chart-wrap ::ng-deep .apexcharts-canvas,
+.chart-wrap ::ng-deep svg {
+  width: 100% !important;
+  max-width: 100%;
+}
+.chart-wrap ::ng-deep .apexcharts-legend {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
+  padding: 0 4px;
+}
+.chart-wrap ::ng-deep .apexcharts-xaxis-label,
+.chart-wrap ::ng-deep .apexcharts-yaxis-label {
+  fill: var(--slate);
+}
+
+.rango-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 12px;
+  color: var(--slate);
+}
+.rango-info mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: var(--electric);
+}
+
+.empty-dash {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 48px 24px;
+  background: #fff;
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  color: var(--slate);
+  text-align: center;
+}
+.empty-dash mat-icon {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+  color: var(--electric);
+  opacity: 0.5;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0 12px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.section-title mat-icon {
+  color: var(--electric);
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+}
+.section-title.secondary {
+  margin-top: 28px;
+  font-size: 15px;
+  color: var(--slate);
+}
+.section-title.secondary mat-icon {
+  color: var(--slate);
+}
+
+.areas-section {
+  margin-bottom: 8px;
+}
+.areas-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.area-panel {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: 0 8px 24px rgba(0, 71, 255, 0.04);
+}
+.area-panel.medicina {
+  border-top: 4px solid #0047ff;
+}
+.area-panel.cirugia {
+  border-top: 4px solid #c9a84c;
+}
+.area-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--ink);
+  margin-bottom: 14px;
+}
+.area-head mat-icon {
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+}
+.area-panel.medicina .area-head mat-icon { color: #0047ff; }
+.area-panel.cirugia .area-head mat-icon { color: #c9a84c; }
+
+.area-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.area-stat {
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 10px 12px;
+  text-align: center;
+}
+.area-stat.warn {
+  background: #fef2f2;
+}
+.area-val {
+  display: block;
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.1;
+}
+.area-stat.warn .area-val {
+  color: #dc2626;
+}
+.area-lbl {
+  display: block;
+  font-size: 10px;
+  color: var(--slate);
+  margin-top: 4px;
+  line-height: 1.3;
+}
+
+.chart-sub {
+  margin: -4px 0 10px;
+  font-size: 11px;
+  color: var(--slate);
+}
+.areas-charts {
+  margin-bottom: 8px;
+}
+
+@media (max-width: 1023px) {
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+  .chart-card.wide {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 767px) {
+  .areas-grid {
+    grid-template-columns: 1fr;
+  }
+  .area-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 22px 18px;
+    border-radius: 14px;
+  }
+  .hero-icon {
+    width: 56px;
+    height: 56px;
+  }
+  .hero-text h1 {
+    font-size: clamp(18px, 5vw, 22px);
+  }
+  .filtros {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .presets {
+    width: 100%;
+  }
+  .preset-btn {
+    flex: 1;
+    text-align: center;
+  }
+  .fecha-filtro input {
+    width: 100%;
+  }
+  .btn-aplicar {
+    width: 100%;
+  }
+  .kpi-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .kpi-val {
+    font-size: 20px;
+  }
+  .dash-head h2 {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}

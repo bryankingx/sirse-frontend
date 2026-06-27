@@ -1,0 +1,211 @@
+/* =============================================================
+   LOGIN  –  Blanco · Azul Eléctrico · Negro · Dorado
+   ============================================================= */
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100vh;
+}
+
+.login-shell {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 16px;
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  background:
+    radial-gradient(ellipse 70% 55% at 15% 10%,  rgba(0,71,255,0.1) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 90% 90%,  rgba(201,168,76,0.08) 0%, transparent 55%),
+    #f7f9ff;
+}
+
+/* Patrón de puntos sutil en el fondo */
+.login-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(rgba(0,71,255,0.06) 1px, transparent 1px),
+    radial-gradient(rgba(201,168,76,0.04) 1px, transparent 1px);
+  background-size: 36px 36px, 20px 20px;
+  background-position: 0 0, 10px 10px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.login-card {
+  position: relative;
+  z-index: 1;
+  width: min(430px, 100%);
+  background: #ffffff;
+  border: 1px solid rgba(0,71,255,0.12);
+  border-radius: 20px;
+  padding: clamp(24px, 5vw, 40px) clamp(20px, 5vw, 36px);
+  box-shadow:
+    0 0 0 1px rgba(0,71,255,0.05),
+    0 24px 60px rgba(0,71,255,0.1),
+    0 8px 20px rgba(0,0,0,0.06);
+  color: #1a1f35;
+  /* Línea dorada superior */
+  overflow: hidden;
+}
+
+.login-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #0047ff, #e0bb6a, #0047ff);
+}
+
+@media (max-width: 480px) {
+  .login-card { border-radius: 16px; }
+  .brand h1 { font-size: 22px; }
+  .logo-circle { width: 60px; height: 60px; }
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.logo-circle {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #e0bb6a, #9a7828);
+  color: #0a0c14;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 22px rgba(201,168,76,0.3);
+  border: 3px solid rgba(255,255,255,0.9);
+}
+
+.logo-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: 5px;
+  color: #0047ff;
+}
+
+.subtitle {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #c9a84c;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.full { width: 100%; }
+
+/* ---- Form fields ---- */
+::ng-deep .login-card .mat-mdc-form-field { color: #1a1f35 !important; }
+
+::ng-deep .login-card .mdc-text-field--outlined .mdc-notched-outline > * {
+  border-color: rgba(0,71,255,0.2) !important;
+}
+::ng-deep .login-card .mat-mdc-form-field-focus-active .mdc-notched-outline > * {
+  border-color: #0047ff !important;
+}
+
+::ng-deep .login-card .mat-mdc-input-element,
+::ng-deep .login-card input {
+  color: #0a0c14 !important;
+  caret-color: #0047ff !important;
+  font-weight: 600;
+}
+
+::ng-deep .login-card input:-webkit-autofill {
+  -webkit-text-fill-color: #0a0c14 !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+::ng-deep .login-card .mat-mdc-floating-label,
+::ng-deep .login-card .mat-mdc-floating-label span { color: #64748b !important; }
+
+::ng-deep .login-card .mat-mdc-form-field-focus-active .mat-mdc-floating-label,
+::ng-deep .login-card .mat-mdc-form-field-focus-active .mat-mdc-floating-label span {
+  color: #0047ff !important;
+}
+
+::ng-deep .login-card .mat-mdc-form-field-icon-prefix > mat-icon {
+  color: #0047ff !important;
+  margin-right: 6px;
+}
+
+/* ---- Botón Login ---- */
+.btn-login {
+  width: 100%;
+  height: 48px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-size: 13px;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: linear-gradient(135deg, #1a6aff, #0047ff) !important;
+  color: #ffffff !important;
+  margin-top: 8px;
+  border-radius: 12px !important;
+  box-shadow: 0 6px 20px rgba(0,71,255,0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+  border: none !important;
+}
+
+.btn-login:hover:not([disabled]) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0,71,255,0.5);
+}
+
+.btn-login[disabled] { opacity: 0.65; }
+
+/* ---- Error ---- */
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #b91c1c;
+  background: #fff5f5;
+  border: 1px solid rgba(239,68,68,0.25);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  animation: slideIn 0.25s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- Footer ---- */
+.footer {
+  text-align: center;
+  font-size: 11px;
+  margin-top: 24px;
+  color: #c9a84c;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+}

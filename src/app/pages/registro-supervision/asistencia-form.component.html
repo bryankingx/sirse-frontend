@@ -1,0 +1,160 @@
+<div class="form-shell">
+  <div class="form-header">
+    <button mat-stroked-button type="button" class="btn-volver" (click)="volver.emit()">
+      <mat-icon>arrow_back</mat-icon>
+      Unidades
+    </button>
+    <div class="unit-badge">
+      <span class="code">{{ acronimo.uuhh }}</span>
+      <span class="desc">{{ acronimo.uuhhdesc }}</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="meta-row">
+      <label class="date-label">
+        <span>Fecha del reporte</span>
+        <input type="date" [value]="fechaReporte" (change)="cambiarFecha($event)" />
+      </label>
+    </div>
+  </div>
+
+  <div class="turno-bar">
+    <span class="turno-label">Turno del reporte — {{ fechaReporte }}</span>
+    <div class="turno-btns">
+      @for (t of turnos; track t.value) {
+        <button
+          type="button"
+          class="turno-btn"
+          [class.turno-m]="t.value === 'M'"
+          [class.turno-t]="t.value === 'T'"
+          [class.turno-n]="t.value === 'N'"
+          [class.active]="turnoSeleccionado() === t.value"
+          [class.con-datos]="turnoTieneDatos(t.value)"
+          (click)="seleccionarTurno(t.value)"
+        >
+          <strong>{{ t.label }}</strong>
+          <small>{{ t.desc }}</small>
+          @if (turnoTieneDatos(t.value)) {
+            <span class="turno-badge">Registrado</span>
+          }
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (cargando()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  @if (programadoFuente()) {
+    <div class="fecha-info programado-info" [class.sin-datos]="!programadoConDatos()">
+      <mat-icon>{{ programadoConDatos() ? 'lock' : 'info' }}</mat-icon>
+      <span>{{ programadoFuente() }}</span>
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="guardar()" class="form-body">
+    <div class="grupo-section">
+      <h3 class="grupo-title">
+        <mat-icon>local_hospital</mat-icon>
+        Enfermeras — Turno {{ turnoSeleccionado() }} ({{ turnoLabel() }})
+      </h3>
+      <div class="cat-grid">
+        @for (c of categorias; track c.key) {
+          <mat-form-field appearance="outline" [class.campo-programado]="c.programado">
+            <mat-label>{{ c.label }}@if (c.programado) { (automático)}</mat-label>
+            <input matInput type="number" min="0" [formControlName]="c.key" />
+            @if (c.programado) {
+              <mat-icon matSuffix class="icon-lock">lock</mat-icon>
+            }
+          </mat-form-field>
+        }
+      </div>
+    </div>
+
+    <div class="grupo-section">
+      <h3 class="grupo-title">
+        <mat-icon>medical_information</mat-icon>
+        Técnicas — Turno {{ turnoSeleccionado() }} ({{ turnoLabel() }})
+      </h3>
+      <div class="cat-grid">
+        @for (c of categorias; track c.tcaKey) {
+          <mat-form-field appearance="outline" [class.campo-programado]="c.programado">
+            <mat-label>{{ c.label }}@if (c.programado) { (automático)}</mat-label>
+            <input matInput type="number" min="0" [formControlName]="c.tcaKey" />
+            @if (c.programado) {
+              <mat-icon matSuffix class="icon-lock">lock</mat-icon>
+            }
+          </mat-form-field>
+        }
+      </div>
+    </div>
+
+    <!-- Vista tabla en pantallas medianas+ -->
+    <div class="tabla-resumen">
+      <h3 class="grupo-title">
+        <mat-icon>table_chart</mat-icon>
+        Resumen del turno
+      </h3>
+      <div class="tabla-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Grupo</th>
+              @for (c of categorias; track c.key) {
+                <th>{{ c.labelCorto }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="grupo-cell">ENFERMERAS</td>
+              @for (c of categorias; track c.key) {
+                <td [class.celda-programado]="c.programado">{{ form.get(c.key)?.value ?? 0 }}</td>
+              }
+            </tr>
+            <tr>
+              <td class="grupo-cell">TÉCNICAS</td>
+              @for (c of categorias; track c.tcaKey) {
+                <td [class.celda-programado]="c.programado">{{ form.get(c.tcaKey)?.value ?? 0 }}</td>
+              }
+            </tr>
+            <tr class="subtotal-row">
+              <td class="grupo-cell">SUB TOTAL</td>
+              @for (c of categorias; track c.key) {
+                <td>{{ (form.get(c.key)?.value ?? 0) + (form.get(c.tcaKey)?.value ?? 0) }}</td>
+              }
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    @if (auditInfo(); as audit) {
+      <div class="audit-bar">
+        <mat-icon>history</mat-icon>
+        <span>
+          @if (audit.updatedBy) {
+            Última edición: <strong>{{ audit.updatedBy }}</strong>
+            @if (audit.updatedAt) {
+              — {{ audit.updatedAt | date:'dd/MM/yyyy HH:mm' }}
+            }
+          } @else if (audit.createdBy) {
+            Registrado por: <strong>{{ audit.createdBy }}</strong>
+          }
+        </span>
+      </div>
+    }
+
+    <div class="form-actions">
+      <button mat-flat-button type="submit" class="btn-guardar" [disabled]="guardando() || form.invalid">
+        @if (guardando()) {
+          Guardando…
+        } @else if (registroId()) {
+          Actualizar registro
+        } @else {
+          Guardar registro
+        }
+      </button>
+    </div>
+  </form>
+</div>

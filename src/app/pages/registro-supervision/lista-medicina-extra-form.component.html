@@ -1,0 +1,286 @@
+<div class="form-shell">
+  <div class="form-header">
+    <button mat-stroked-button type="button" class="btn-volver" (click)="volver.emit()">
+      <mat-icon>arrow_back</mat-icon>
+      Unidades
+    </button>
+    <div class="unit-badge">
+      <span class="code">{{ meta().titulo }}</span>
+      <span class="desc">Área de {{ tituloArea() }} — {{ meta().subtitulo }} — {{ fechaReporte }}</span>
+    </div>
+    <div class="spacer"></div>
+    <label class="date-label">
+      <span>Fecha del reporte</span>
+      <input type="date" [value]="fechaReporte" (change)="cambiarFecha($event)" />
+    </label>
+  </div>
+
+  <div class="turno-bar">
+    <span class="turno-label">Turno del reporte — {{ fechaReporte }}</span>
+    <div class="turno-btns">
+      @for (t of turnos; track t.value) {
+        <button
+          type="button"
+          class="turno-btn"
+          [class.turno-m]="t.value === 'M'"
+          [class.turno-t]="t.value === 'T'"
+          [class.turno-n]="t.value === 'N'"
+          [class.turno-7]="t.value === '7'"
+          [class.active]="turnoSeleccionado() === t.value"
+          [class.con-datos]="turnoTieneDatos(t.value)"
+          (click)="seleccionarTurno(t.value)"
+        >
+          <strong>{{ t.label }}</strong>
+          <small>{{ t.desc }}</small>
+          @if (turnoTieneDatos(t.value)) {
+            <span class="turno-badge">Registrado</span>
+          }
+        </button>
+      }
+    </div>
+    @if (tieneDatos()) {
+      <div class="estado-cargado">
+        <mat-icon>cloud_done</mat-icon>
+        Datos cargados del turno {{ turnoLabel() }}
+      </div>
+    } @else {
+      <div class="estado-nuevo">
+        <mat-icon>note_add</mat-icon>
+        Sin registros para este turno — {{ fechaReporte }}
+      </div>
+    }
+  </div>
+
+  @if (cargando()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  <div class="form-body">
+    <section class="ingreso-section" [formGroup]="ingresoForm">
+      <div class="section-head">
+        <mat-icon>{{ meta().icono }}</mat-icon>
+        <h3>Registrar</h3>
+      </div>
+
+      @if (modulo === 'motivo') {
+        <div class="ingreso-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>UH</mat-label>
+            <input matInput formControlName="uh" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>GO</mat-label>
+            <input matInput formControlName="go" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="span-2">
+            <mat-label>Apellidos y nombres</mat-label>
+            <input matInput formControlName="apellidosNombres" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="span-2">
+            <mat-label>Motivo de ausentismo</mat-label>
+            <mat-select formControlName="motivo">
+              <mat-option value="">—</mat-option>
+              @for (m of motivos; track m.value) {
+                <mat-option [value]="m.value">{{ m.label }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>A fecha</mat-label>
+            <input matInput type="date" formControlName="fechaAusencia" />
+          </mat-form-field>
+          <div class="checks-turno-row span-full">
+            <span class="checks-label">Turno:</span>
+            <mat-checkbox formControlName="turnoD">D</mat-checkbox>
+            <mat-checkbox formControlName="turnoM">M</mat-checkbox>
+            <mat-checkbox formControlName="turnoT">T</mat-checkbox>
+            <mat-checkbox formControlName="turnoN">N</mat-checkbox>
+          </div>
+        </div>
+      }
+
+      @if (modulo === 'demanda') {
+        <div class="ingreso-grid demanda-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>De fecha</mat-label>
+            <input matInput type="date" formControlName="deFecha" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>UH</mat-label>
+            <input matInput formControlName="uh" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>GO</mat-label>
+            <input matInput formControlName="go" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="span-full">
+            <mat-label>Apellidos y nombres</mat-label>
+            <input matInput formControlName="apellidosNombres" />
+          </mat-form-field>
+          <div class="checks-turno-row span-full">
+            <mat-checkbox formControlName="ct">CT</mat-checkbox>
+            <mat-checkbox formControlName="ta">TA</mat-checkbox>
+            <mat-checkbox formControlName="rs">RS</mat-checkbox>
+            <span class="checks-sep"></span>
+            <span class="checks-label">Turno:</span>
+            <mat-checkbox formControlName="turnoM">M</mat-checkbox>
+            <mat-checkbox formControlName="turnoT">T</mat-checkbox>
+            <mat-checkbox formControlName="turnoN">N</mat-checkbox>
+          </div>
+        </div>
+      }
+
+      @if (modulo === 'cobertura') {
+        <div class="ingreso-grid cobertura-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>UUHH</mat-label>
+            <input matInput formControlName="uuhh" [matAutocomplete]="autoUuhh" (focus)="onUuhhFocus()" />
+            <mat-autocomplete #autoUuhh="matAutocomplete">
+              @for (a of acronimosFiltrados(); track a.id) {
+                <mat-option [value]="a.uuhh">
+                  <strong>{{ a.uuhh }}</strong> — {{ a.uuhhdesc }}
+                </mat-option>
+              }
+            </mat-autocomplete>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>GO</mat-label>
+            <input matInput formControlName="go" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="span-full">
+            <mat-label>Apellidos y nombres</mat-label>
+            <input matInput formControlName="apellidosNombres" />
+          </mat-form-field>
+          <div class="checks-turno-row span-full">
+            <mat-form-field appearance="outline" class="a-uh-inline">
+              <mat-label>A UH</mat-label>
+              <input matInput formControlName="aUh" />
+            </mat-form-field>
+            <span class="checks-sep"></span>
+            <span class="checks-label">Turno:</span>
+            <mat-checkbox formControlName="cubreM">M</mat-checkbox>
+            <mat-checkbox formControlName="cubreT">T</mat-checkbox>
+            <mat-checkbox formControlName="cubreN">N</mat-checkbox>
+          </div>
+        </div>
+      }
+
+      <div class="ingreso-actions">
+        <button mat-flat-button type="button" class="btn-registrar" [disabled]="guardando()" (click)="registrar()">
+          @if (guardando()) { Registrando… } @else { Registrar del turno {{ turnoSeleccionado() }} }
+        </button>
+      </div>
+    </section>
+
+    <section class="lista-section">
+      <div class="toolbar">
+        <div class="toolbar-info">
+          <mat-icon>list</mat-icon>
+          <span>{{ lista().length }} registro(s) — Turno {{ turnoSeleccionado() }} · {{ fechaReporte }}</span>
+        </div>
+      </div>
+
+      @if (!lista().length) {
+        <div class="lista-vacia">
+          <mat-icon>inbox</mat-icon>
+          <span>No hay registros. Use el formulario superior.</span>
+        </div>
+      } @else {
+        <div class="tabla-wrap">
+          @if (modulo === 'motivo') {
+            <table class="extra-table">
+              <thead>
+                <tr>
+                  <th>#</th><th>UH</th><th>GO</th><th>APELLIDOS Y NOMBRES</th>
+                  <th>MOTIVO</th><th>D</th><th>M</th><th>T</th><th>N</th><th>A FECHA</th><th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of lista(); track i; let i = $index) {
+                  <tr>
+                    <td>{{ i + 1 }}</td>
+                    <td>{{ asMotivo(p).uh || '—' }}</td>
+                    <td>{{ asMotivo(p).go || '—' }}</td>
+                    <td>{{ asMotivo(p).apellidosNombres }}</td>
+                    <td>{{ motivoLabel(asMotivo(p).motivo) }}</td>
+                    <td class="celda-marca">{{ marcadoX(asMotivo(p).turnoD) }}</td>
+                    <td class="celda-marca">{{ marcadoX(asMotivo(p).turnoM) }}</td>
+                    <td class="celda-marca">{{ marcadoX(asMotivo(p).turnoT) }}</td>
+                    <td class="celda-marca">{{ marcadoX(asMotivo(p).turnoN) }}</td>
+                    <td>{{ asMotivo(p).fechaAusencia || '—' }}</td>
+                    <td>
+                      <button mat-icon-button type="button" color="warn" (click)="eliminarFila(i)">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+          @if (modulo === 'demanda') {
+            <table class="extra-table">
+              <thead>
+                <tr>
+                  <th>#</th><th>DE FECHA</th><th>UH</th><th>GO</th><th>APELLIDOS Y NOMBRES</th>
+                  <th>CT</th><th>TA</th><th>RS</th><th>M</th><th>T</th><th>N</th><th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of lista(); track i; let i = $index) {
+                  <tr>
+                    <td>{{ i + 1 }}</td>
+                    <td>{{ asDemanda(p).deFecha || '—' }}</td>
+                    <td>{{ asDemanda(p).uh || '—' }}</td>
+                    <td>{{ asDemanda(p).go || '—' }}</td>
+                    <td>{{ asDemanda(p).apellidosNombres }}</td>
+                    <td class="celda-marca">{{ marcadoX(asDemanda(p).ct) }}</td>
+                    <td class="celda-marca">{{ marcadoX(asDemanda(p).ta) }}</td>
+                    <td class="celda-marca">{{ marcadoX(asDemanda(p).rs) }}</td>
+                    <td class="celda-marca">{{ marcadoX(asDemanda(p).turnoM) }}</td>
+                    <td class="celda-marca">{{ marcadoX(asDemanda(p).turnoT) }}</td>
+                    <td class="celda-marca">{{ marcadoX(asDemanda(p).turnoN) }}</td>
+                    <td>
+                      <button mat-icon-button type="button" color="warn" (click)="eliminarFila(i)">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+          @if (modulo === 'cobertura') {
+            <table class="extra-table">
+              <thead>
+                <tr>
+                  <th>#</th><th>UUHH</th><th>GO</th><th>APELLIDOS Y NOMBRES</th>
+                  <th>A UH</th><th>M</th><th>T</th><th>N</th><th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of lista(); track i; let i = $index) {
+                  <tr>
+                    <td>{{ i + 1 }}</td>
+                    <td>{{ asCobertura(p).uuhh || '—' }}</td>
+                    <td>{{ asCobertura(p).go || '—' }}</td>
+                    <td>{{ asCobertura(p).apellidosNombres }}</td>
+                    <td>{{ asCobertura(p).aUh || '—' }}</td>
+                    <td class="celda-marca">{{ marcadoX(asCobertura(p).cubreM) }}</td>
+                    <td class="celda-marca">{{ marcadoX(asCobertura(p).cubreT) }}</td>
+                    <td class="celda-marca">{{ marcadoX(asCobertura(p).cubreN) }}</td>
+                    <td>
+                      <button mat-icon-button type="button" color="warn" (click)="eliminarFila(i)">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      }
+    </section>
+  </div>
+</div>

@@ -1,0 +1,383 @@
+<div class="page-head">
+  <div class="titles">
+    <h1>Registro Diario de Supervisión</h1>
+    <p>Seleccione el área hospitalaria para registrar el reporte del turno</p>
+  </div>
+</div>
+
+@if (vista() === 'areas') {
+  <div class="area-grid">
+    @for (area of areas; track area.key) {
+      <button type="button" class="area-card" (click)="seleccionarArea(area)">
+        <div class="area-icon">
+          <mat-icon>{{ area.icono }}</mat-icon>
+        </div>
+        <h2>{{ area.titulo }}</h2>
+        @if (!area.habilitada) {
+          <span class="badge-prox">Próximamente</span>
+        } @else {
+          <span class="badge-ok">Disponible</span>
+        }
+      </button>
+    }
+  </div>
+}
+
+@if (vista() === 'proximamente') {
+  <div class="prox-card">
+    <button mat-icon-button class="back-btn" (click)="volverAreas()" aria-label="Volver">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <mat-icon>construction</mat-icon>
+    <h2>{{ tituloArea() }}</h2>
+    <p>Este módulo estará disponible próximamente.</p>
+  </div>
+}
+
+@if (vista() === 'acronimos') {
+  <div class="sub-head">
+    <button mat-stroked-button (click)="volverAreas()">
+      <mat-icon>arrow_back</mat-icon>
+      Áreas
+    </button>
+    <div class="sub-titles">
+      <h2>{{ tituloArea() }}</h2>
+      <p>Seleccione la unidad hospitalaria (UU.HH.) — reporte del {{ fechaReporte() }}</p>
+    </div>
+    <label class="fecha-picker">
+      <span>Fecha del reporte</span>
+      <input type="date" [value]="fechaReporte()" (change)="cambiarFecha($event)" />
+    </label>
+    <button mat-flat-button class="btn-imprimir" (click)="imprimirReportePdf()">
+      <mat-icon>picture_as_pdf</mat-icon>
+      PDF / Imprimir
+    </button>
+    @if (esMedicina() || esCirugia()) {
+      <button mat-stroked-button class="btn-excel" (click)="exportarReporteExcel()">
+        <mat-icon>table_view</mat-icon>
+        Excel
+      </button>
+    }
+  </div>
+
+  <div class="turno-leyenda">
+    <span class="leyenda-titulo">Turnos registrados:</span>
+    <span class="leyenda-item turno-m">M — Mañana</span>
+    <span class="leyenda-item turno-t">T — Tarde</span>
+    <span class="leyenda-item turno-n">N — Noche</span>
+    <span class="leyenda-item turno-7">7am — 00:00 a 07:00</span>
+  </div>
+
+  <div class="fecha-info">
+    <mat-icon>info</mat-icon>
+    <span>
+      @if (esMedicina()) {
+        Reporte del {{ fechaReporte() }}. Las unidades (UU.HH.) registran por turno M, T, N y 7am.
+        <strong>COMPLEMENTARIOS</strong>, <strong>PACIENTES</strong> y registros de <strong>AUSENTISMO</strong> pertenecen al reporte del día de Medicina.
+      } @else if (esCirugia()) {
+        Reporte del {{ fechaReporte() }}. Las unidades (UU.HH.) registran por turno M, T, N y 7am.
+        <strong>COMPLEMENTARIOS</strong> (incluye B02 y URPA), <strong>PACIENTES</strong> y registros de <strong>AUSENTISMO</strong> pertenecen al reporte del día de Cirugía.
+      } @else {
+        Cada fecha inicia en cero. Los turnos M, T y N se registran por separado.
+        Cualquier usuario verá los datos ya cargados para esta fecha.
+      }
+    </span>
+  </div>
+
+  @if (cargandoAcronimos() || cargandoRegistros()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  <div class="uuhh-grid">
+    @for (a of acronimosGrid(); track a.id) {
+      <button type="button" class="uuhh-card" (click)="seleccionarAcronimo(a)">
+        <div class="uuhh-top">
+          <span class="uuhh-code">{{ a.uuhh }}</span>
+          <span class="uuhh-desc">{{ a.uuhhdesc || 'Unidad hospitalaria' }}</span>
+          <mat-icon class="uuhh-arrow">chevron_right</mat-icon>
+        </div>
+        <div class="turno-pills">
+          @for (t of turnos; track t) {
+            <span
+              class="turno-pill"
+              [class.turno-m]="t === 'M'"
+              [class.turno-t]="t === 'T'"
+              [class.turno-n]="t === 'N'"
+              [class.turno-7]="t === '7'"
+              [class.filled]="turnoRegistrado(a.id, t)"
+            >{{ etiquetaTurnoPill(t) }}</span>
+          }
+        </div>
+      </button>
+    }
+    @if (!cargandoAcronimos() && !acronimosGrid().length) {
+      <div class="empty-msg">
+        <mat-icon>info</mat-icon>
+        No hay acrónimos configurados para esta área. Configure en Administración → Configuración.
+      </div>
+    }
+
+    @if (esMedicina()) {
+      <button type="button" class="uuhh-card extra-card" (click)="seleccionarComplementarios()">
+        <div class="uuhh-top">
+          <span class="uuhh-code">
+            <mat-icon>playlist_add</mat-icon>
+          </span>
+          <span class="uuhh-desc">COMPLEMENTARIOS</span>
+          <mat-icon class="uuhh-arrow">chevron_right</mat-icon>
+        </div>
+        <div class="turno-pills extra-status">
+          @if (complementarioRegistrado()) {
+            <span class="badge-ok">Registrado</span>
+          } @else {
+            <span class="badge-pendiente">Sin registrar</span>
+          }
+        </div>
+      </button>
+
+      <button type="button" class="uuhh-card extra-card" (click)="seleccionarPacientesMedicina()">
+        <div class="uuhh-top">
+          <span class="uuhh-code">
+            <mat-icon>groups</mat-icon>
+          </span>
+          <span class="uuhh-desc">PACIENTES</span>
+          <mat-icon class="uuhh-arrow">chevron_right</mat-icon>
+        </div>
+        <div class="turno-pills">
+          @for (t of turnos; track t) {
+            <span
+              class="turno-pill"
+              [class.turno-m]="t === 'M'"
+              [class.turno-t]="t === 'T'"
+              [class.turno-n]="t === 'N'"
+              [class.turno-7]="t === '7'"
+              [class.filled]="pacienteTurnoRegistrado(t, 'MEDICINA')"
+            >{{ etiquetaTurnoPill(t) }}</span>
+          }
+        </div>
+      </button>
+
+      <button type="button" class="uuhh-card extra-card" (click)="seleccionarRrhhDemanda()">
+        <div class="uuhh-top">
+          <span class="uuhh-code"><mat-icon>badge</mat-icon></span>
+          <span class="uuhh-desc">RR HH DEMANDA O AUSENTISMO</span>
+          <mat-icon class="uuhh-arrow">chevron_right</mat-icon>
+        </div>
+        <div class="turno-pills">
+          @for (t of turnos; track t) {
+            <span class="turno-pill" [class.turno-m]="t === 'M'" [class.turno-t]="t === 'T'" [class.turno-n]="t === 'N'" [class.turno-7]="t === '7'"
+              [class.filled]="extraTurnoRegistrado(turnosExtra('demanda', 'MEDICINA'), t)">{{ etiquetaTurnoPill(t) }}</span>
+          }
+        </div>
+      </button>
+
+      <button type="button" class="uuhh-card extra-card" (click)="seleccionarMotivoAusentismo()">
+        <div class="uuhh-top">
+          <span class="uuhh-code"><mat-icon>event_busy</mat-icon></span>
+          <span class="uuhh-desc">MOTIVO DE AUSENTISMO</span>
+          <mat-icon class="uuhh-arrow">chevron_right</mat-icon>
+        </div>
+        <div class="turno-pills">
+          @for (t of turnos; track t) {
+            <span class="turno-pill" [class.turno-m]="t === 'M'" [class.turno-t]="t === 'T'" [class.turno-n]="t === 'N'" [class.turno-7]="t === '7'"
+              [class.filled]="extraTurnoRegistrado(turnosExtra('motivo', 'MEDICINA'), t)">{{ etiquetaTurnoPill(t) }}</span>
+          }
+        </div>
+      </button>
+
+      <button type="button" class="uuhh-card extra-card" (click)="seleccionarCoberturaAusentismo()">
+        <div class="uuhh-top">
+          <span class="uuhh-code"><mat-icon>swap_horiz</mat-icon></span>
+          <span class="uuhh-desc">COBERTURA AUSENTISMO / SOBRE DEMANDA</span>
+          <mat-icon class="uuhh-arrow">chevron_right</mat-icon>
+        </div>
+        <div class="turno-pills">
+          @for (t of turnos; track t) {
+            <span class="turno-pill" [class.turno-m]="t === 'M'" [class.turno-t]="t === 'T'" [class.turno-n]="t === 'N'" [class.turno-7]="t === '7'"
+              [class.filled]="extraTurnoRegistrado(turnosExtra('cobertura', 'MEDICINA'), t)">{{ etiquetaTurnoPill(t) }}</span>
+          }
+        </div>
+      </button>
+    }
+
+    @if (esCirugia()) {
+      <button type="button" class="uuhh-card extra-card" (click)="seleccionarComplementarios()">
+        <div class="uuhh-top">
+          <span class="uuhh-code">
+            <mat-icon>playlist_add</mat-icon>
+          </span>
+          <span class="uuhh-desc">COMPLEMENTARIOS</span>
+          <mat-icon class="uuhh-arrow">chevron_right</mat-icon>
+        </div>
+        <div class="turno-pills extra-status">
+          @if (cirugiaComplementarioRegistrado()) {
+            <span class="badge-ok">Registrado</span>
+          } @else {
+            <span class="badge-pendiente">Sin registrar</span>
+          }
+        </div>
+      </button>
+
+      <button type="button" class="uuhh-card extra-card" (click)="seleccionarPacientesCirugia()">
+        <div class="uuhh-top">
+          <span class="uuhh-code">
+            <mat-icon>groups</mat-icon>
+          </span>
+          <span class="uuhh-desc">PACIENTES</span>
+          <mat-icon class="uuhh-arrow">chevron_right</mat-icon>
+        </div>
+        <div class="turno-pills">
+          @for (t of turnos; track t) {
+            <span
+              class="turno-pill"
+              [class.turno-m]="t === 'M'"
+              [class.turno-t]="t === 'T'"
+              [class.turno-n]="t === 'N'"
+              [class.turno-7]="t === '7'"
+              [class.filled]="pacienteTurnoRegistrado(t, 'CIRUGIA')"
+            >{{ etiquetaTurnoPill(t) }}</span>
+          }
+        </div>
+      </button>
+
+      <button type="button" class="uuhh-card extra-card" (click)="seleccionarRrhhDemanda()">
+        <div class="uuhh-top">
+          <span class="uuhh-code"><mat-icon>badge</mat-icon></span>
+          <span class="uuhh-desc">RR HH DEMANDA O AUSENTISMO</span>
+          <mat-icon class="uuhh-arrow">chevron_right</mat-icon>
+        </div>
+        <div class="turno-pills">
+          @for (t of turnos; track t) {
+            <span class="turno-pill" [class.turno-m]="t === 'M'" [class.turno-t]="t === 'T'" [class.turno-n]="t === 'N'" [class.turno-7]="t === '7'"
+              [class.filled]="extraTurnoRegistrado(turnosExtra('demanda', 'CIRUGIA'), t)">{{ etiquetaTurnoPill(t) }}</span>
+          }
+        </div>
+      </button>
+
+      <button type="button" class="uuhh-card extra-card" (click)="seleccionarMotivoAusentismo()">
+        <div class="uuhh-top">
+          <span class="uuhh-code"><mat-icon>event_busy</mat-icon></span>
+          <span class="uuhh-desc">MOTIVO DE AUSENTISMO</span>
+          <mat-icon class="uuhh-arrow">chevron_right</mat-icon>
+        </div>
+        <div class="turno-pills">
+          @for (t of turnos; track t) {
+            <span class="turno-pill" [class.turno-m]="t === 'M'" [class.turno-t]="t === 'T'" [class.turno-n]="t === 'N'" [class.turno-7]="t === '7'"
+              [class.filled]="extraTurnoRegistrado(turnosExtra('motivo', 'CIRUGIA'), t)">{{ etiquetaTurnoPill(t) }}</span>
+          }
+        </div>
+      </button>
+
+      <button type="button" class="uuhh-card extra-card" (click)="seleccionarCoberturaAusentismo()">
+        <div class="uuhh-top">
+          <span class="uuhh-code"><mat-icon>swap_horiz</mat-icon></span>
+          <span class="uuhh-desc">COBERTURA AUSENTISMO / SOBRE DEMANDA</span>
+          <mat-icon class="uuhh-arrow">chevron_right</mat-icon>
+        </div>
+        <div class="turno-pills">
+          @for (t of turnos; track t) {
+            <span class="turno-pill" [class.turno-m]="t === 'M'" [class.turno-t]="t === 'T'" [class.turno-n]="t === 'N'" [class.turno-7]="t === '7'"
+              [class.filled]="extraTurnoRegistrado(turnosExtra('cobertura', 'CIRUGIA'), t)">{{ etiquetaTurnoPill(t) }}</span>
+          }
+        </div>
+      </button>
+    }
+  </div>
+}
+
+@if (vista() === 'complementarios' && esMedicina()) {
+  <app-complementarios-form
+    [fechaReporte]="fechaReporte()"
+    (volver)="volverAcronimos()"
+    (registrosActualizados)="cargarRegistrosDelDia()"
+    (fechaReporteChange)="onFechaFormulario($event)"
+  ></app-complementarios-form>
+}
+
+@if (vista() === 'complementarios' && esCirugia()) {
+  <app-cirugia-reporte-form
+    [fechaReporte]="fechaReporte()"
+    (volver)="volverAcronimos()"
+    (registrosActualizados)="cargarRegistrosDelDia()"
+    (fechaReporteChange)="onFechaFormulario($event)"
+  ></app-cirugia-reporte-form>
+}
+
+@if (vista() === 'pacientes' && (esMedicina() || esCirugia())) {
+  <app-pacientes-form
+    [area]="pacientesAreaVista()"
+    [fechaReporte]="fechaReporte()"
+    (volver)="volverAcronimos()"
+    (registrosActualizados)="cargarRegistrosDelDia()"
+    (fechaReporteChange)="onFechaFormulario($event)"
+  ></app-pacientes-form>
+}
+
+@if (vista() === 'motivo_ausentismo' && (esMedicina() || esCirugia())) {
+  <app-lista-medicina-extra-form
+    modulo="motivo"
+    [area]="extraAreaVista()"
+    [fechaReporte]="fechaReporte()"
+    (volver)="volverAcronimos()"
+    (registrosActualizados)="cargarRegistrosDelDia()"
+    (fechaReporteChange)="onFechaFormulario($event)"
+  ></app-lista-medicina-extra-form>
+}
+
+@if (vista() === 'rrhh_demanda' && (esMedicina() || esCirugia())) {
+  <app-lista-medicina-extra-form
+    modulo="demanda"
+    [area]="extraAreaVista()"
+    [fechaReporte]="fechaReporte()"
+    (volver)="volverAcronimos()"
+    (registrosActualizados)="cargarRegistrosDelDia()"
+    (fechaReporteChange)="onFechaFormulario($event)"
+  ></app-lista-medicina-extra-form>
+}
+
+@if (vista() === 'cobertura_ausentismo' && (esMedicina() || esCirugia())) {
+  <app-lista-medicina-extra-form
+    modulo="cobertura"
+    [area]="extraAreaVista()"
+    [fechaReporte]="fechaReporte()"
+    (volver)="volverAcronimos()"
+    (registrosActualizados)="cargarRegistrosDelDia()"
+    (fechaReporteChange)="onFechaFormulario($event)"
+  ></app-lista-medicina-extra-form>
+}
+
+@if (vista() === 'resumen_estadistico') {
+  <app-resumen-estadistico-form (volver)="volverAreas()"></app-resumen-estadistico-form>
+}
+
+@if (vista() === 'asistencia_matriz' && esAsistencia()) {
+  <app-asistencia-matriz-form
+    [fechaReporte]="fechaReporte()"
+    (volver)="volverAreas()"
+    (registrosActualizados)="cargarRegistrosDelDia()"
+    (fechaReporteChange)="onFechaFormulario($event)"
+  ></app-asistencia-matriz-form>
+}
+
+@if (vista() === 'formulario' && acronimoSeleccionado() && areaSeleccionada()) {
+  @if (esAsistencia()) {
+    <app-asistencia-form
+      [acronimo]="acronimoSeleccionado()!"
+      [fechaReporte]="fechaReporte()"
+      (volver)="volverAcronimos()"
+      (registrosActualizados)="cargarRegistrosDelDia()"
+      (fechaReporteChange)="onFechaFormulario($event)"
+    ></app-asistencia-form>
+  } @else {
+    <app-medicina-form
+      [acronimo]="acronimoSeleccionado()!"
+      [area]="areaMedicinaOCirugia()"
+      [fechaReporte]="fechaReporte()"
+      [turnoInicial]="turnoInicialFormulario()"
+      [enfocarInfectos]="enfocarInfectosFormulario()"
+      (volver)="volverAcronimos()"
+      (registrosActualizados)="cargarRegistrosDelDia()"
+      (fechaReporteChange)="onFechaFormulario($event)"
+    ></app-medicina-form>
+  }
+}

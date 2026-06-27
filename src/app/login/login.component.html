@@ -1,0 +1,67 @@
+<div class="login-shell">
+  <div class="login-bg"></div>
+
+  <div class="login-card">
+    <div class="brand">
+      <div class="logo-circle">
+        <img src="assets/ESCUDO_COM.jpg" alt="Escudo COM" class="logo-img" />
+      </div>
+      <h1>SIRSE</h1>
+      <p class="subtitle">Supervisión de Enfermería · HMC</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" autocomplete="off">
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Usuario</mat-label>
+        <mat-icon matPrefix>person</mat-icon>
+        <input
+          matInput
+          formControlName="username"
+          (input)="toUpper()"
+          autocomplete="username"
+          placeholder="ej. admin"
+        />
+        <mat-error *ngIf="form.controls['username'].hasError('required')">
+          El usuario es obligatorio
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Contraseña</mat-label>
+        <mat-icon matPrefix>lock</mat-icon>
+        <input
+          matInput
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+        />
+        <mat-error *ngIf="form.controls['password'].hasError('required')">
+          La contraseña es obligatoria
+        </mat-error>
+      </mat-form-field>
+
+      <div class="error-message" *ngIf="errorMsg">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ errorMsg }}</span>
+      </div>
+
+      <button
+        type="submit"
+        mat-flat-button
+        color="primary"
+        class="btn-login"
+        [disabled]="cargando"
+      >
+        <mat-icon *ngIf="!cargando">login</mat-icon>
+        <mat-progress-spinner
+          *ngIf="cargando"
+          diameter="20"
+          mode="indeterminate"
+        ></mat-progress-spinner>
+        <span>{{ cargando ? 'Ingresando...' : 'Iniciar sesión' }}</span>
+      </button>
+    </form>
+
+    <div class="footer">Hospital Militar Central &copy; 2026 · Ejército del Perú</div>
+  </div>
+</div>

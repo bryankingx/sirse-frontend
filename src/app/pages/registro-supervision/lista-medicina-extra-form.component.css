@@ -1,0 +1,125 @@
+.ingreso-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px 12px;
+}
+.ingreso-grid .span-2 {
+  grid-column: span 2;
+}
+.ingreso-grid .span-full {
+  grid-column: 1 / -1;
+}
+
+.ingreso-grid.demanda-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ingreso-grid.demanda-grid mat-form-field {
+  width: 100%;
+}
+
+.ingreso-grid.cobertura-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ingreso-grid.cobertura-grid mat-form-field {
+  width: 100%;
+}
+
+.checks-turno-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 4px 0 8px;
+}
+
+.checks-turno-row .checks-sep {
+  width: 1px;
+  height: 24px;
+  background: var(--border, #d0d5dd);
+  margin: 0 4px;
+}
+
+.checks-turno-row .checks-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted, #667085);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.checks-turno-row .a-uh-inline {
+  flex: 1 1 240px;
+  min-width: 200px;
+}
+
+.extra-table .celda-marca {
+  font-weight: 800;
+  font-size: 14px;
+  text-align: center;
+  color: var(--ink);
+}
+
+.checks-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 8px 4px;
+}
+.checks-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--slate);
+  text-transform: uppercase;
+}
+
+.extra-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.extra-table th,
+.extra-table td {
+  border: 1px solid var(--border);
+  padding: 8px 6px;
+  vertical-align: middle;
+}
+.extra-table th {
+  background: #f0f4ff;
+  font-size: 10px;
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+}
+.extra-table tr:nth-child(even) td {
+  background: #fafbff;
+}
+
+@media (max-width: 900px) {
+  .ingreso-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ingreso-grid.demanda-grid {
+    grid-template-columns: 1fr;
+  }
+  .ingreso-grid.cobertura-grid {
+    grid-template-columns: 1fr;
+  }
+  .ingreso-grid .span-2,
+  .ingreso-grid .span-full {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 480px) {
+  .ingreso-grid {
+    grid-template-columns: 1fr;
+  }
+  .ingreso-grid .span-2,
+  .ingreso-grid .span-full {
+    grid-column: span 1;
+  }
+}

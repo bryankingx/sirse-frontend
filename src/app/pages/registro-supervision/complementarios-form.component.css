@@ -1,0 +1,65 @@
+.complementarios-info,
+.complementarios-estado {
+  margin: 0 20px 16px;
+}
+
+.complementarios-estado {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.estado-cargado.complementarios-estado {
+  background: #ecfdf5;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.estado-nuevo.complementarios-estado {
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.total-field input {
+  font-weight: 800;
+  color: var(--blue);
+  background: var(--blue-ghost);
+}
+
+.field-grid.full-width {
+  grid-template-columns: 1fr;
+  max-width: none;
+  width: 100%;
+}
+
+.field-grid.narrow-field {
+  grid-template-columns: 1fr;
+  max-width: 280px;
+}
+
+.field-grid.full-width mat-form-field {
+  width: 100%;
+}
+
+@media (max-width: 1023px) {
+  .complementarios-info,
+  .complementarios-estado {
+    margin-left: 14px;
+    margin-right: 14px;
+  }
+  .field-grid.narrow-field {
+    max-width: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .complementarios-info,
+  .complementarios-estado {
+    margin-left: 12px;
+    margin-right: 12px;
+  }
+}

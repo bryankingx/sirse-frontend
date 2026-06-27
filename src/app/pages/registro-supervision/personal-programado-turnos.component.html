@@ -1,0 +1,29 @@
+<div class="personal-turnos-block">
+  <p class="sub-label personal-title">
+    <mat-icon>badge</mat-icon>
+    Personal programado (Enfermeras y TCAS)
+  </p>
+  @for (t of turnos; track t.value) {
+    <div class="turno-personal">
+      <p class="sub-label turno-personal-label">Turno {{ t.label }} — {{ t.desc }}</p>
+      <div class="field-grid cols-3 personal-programado-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Jefe de enfermería</mat-label>
+          <input matInput type="number" min="0" [formControl]="$any(form.get(field(t.value, 'EnfJefe')))" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Asistente de enfermería</mat-label>
+          <input matInput type="number" min="0" [formControl]="$any(form.get(field(t.value, 'EnfAsist')))" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>TCAS</mat-label>
+          <input matInput type="number" min="0" [formControl]="$any(form.get(field(t.value, 'Tcas')))" />
+        </mat-form-field>
+      </div>
+      <p class="personal-total-hint">
+        Total enfermeras turno {{ t.label }}: <strong>{{ totalEnf(t.value) }}</strong>
+        (Jefe + Asistente)
+      </p>
+    </div>
+  }
+</div>

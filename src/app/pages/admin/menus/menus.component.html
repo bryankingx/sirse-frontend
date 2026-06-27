@@ -1,0 +1,78 @@
+<div class="page-head">
+  <div class="titles">
+    <h1>Menús</h1>
+    <p>Ítems de navegación disponibles para asignar a los roles.</p>
+  </div>
+  <div class="spacer"></div>
+  <button mat-flat-button class="btn-primary" (click)="nuevo()">
+    <mat-icon>add</mat-icon> Nuevo menú
+  </button>
+</div>
+
+<div class="card">
+  @if (cargando()) {
+    <div class="loading"><mat-progress-spinner mode="indeterminate" diameter="40"></mat-progress-spinner></div>
+  } @else if (!menus().length) {
+    <div class="empty">
+      <mat-icon>menu</mat-icon>
+      <p>No hay menús registrados.</p>
+    </div>
+  } @else {
+    <div class="table-wrap">
+    <table mat-table [dataSource]="menus()">
+      <ng-container matColumnDef="nombre">
+        <th mat-header-cell *matHeaderCellDef>Nombre</th>
+        <td mat-cell *matCellDef="let m"><strong>{{ m.nombre }}</strong></td>
+      </ng-container>
+
+      <ng-container matColumnDef="ruta">
+        <th mat-header-cell *matHeaderCellDef>Ruta</th>
+        <td mat-cell *matCellDef="let m">{{ m.ruta || '—' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="icono">
+        <th mat-header-cell *matHeaderCellDef>Icono</th>
+        <td mat-cell *matCellDef="let m">
+          <mat-icon style="vertical-align: middle; color: var(--blue)">{{ m.icono || 'remove' }}</mat-icon>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="padre">
+        <th mat-header-cell *matHeaderCellDef>Padre</th>
+        <td mat-cell *matCellDef="let m">{{ m.parentNombre || '—' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="orden">
+        <th mat-header-cell *matHeaderCellDef>Orden</th>
+        <td mat-cell *matCellDef="let m">{{ m.orden }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let m">
+          <span class="status" [class.on]="m.enabled" [class.off]="!m.enabled">
+            <span class="dot"></span>{{ m.enabled ? 'Activo' : 'Inactivo' }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let m">
+          <div class="actions">
+            <button mat-icon-button color="primary" (click)="editar(m)" matTooltip="Editar">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="eliminar(m)" matTooltip="Eliminar">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+      <tr mat-row *matRowDef="let row; columns: columnas"></tr>
+    </table>
+    </div>
+  }
+</div>

@@ -1,0 +1,142 @@
+<div class="layout" [class.collapsed]="collapsed()">
+  @if (!collapsed()) {
+    <div class="sidebar-backdrop" (click)="toggleSidebar()" aria-hidden="true"></div>
+  }
+
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">
+        <img src="assets/ESCUDO_COM.jpg" alt="Escudo" />
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">SIRSE</span>
+        <span class="brand-sub">Supervisión de Enfermería</span>
+      </div>
+    </div>
+
+    <nav class="menu">
+      @for (m of menus(); track m.id) {
+        @if (m.children && m.children.length) {
+          <div class="menu-group">
+            <button type="button" class="menu-item group-head" (click)="toggleGroup(m.id)">
+              <mat-icon class="menu-icon">{{ m.icono || 'folder' }}</mat-icon>
+              <span class="menu-label">{{ m.nombre }}</span>
+              <mat-icon class="chevron">{{ isExpanded(m.id) ? 'expand_less' : 'expand_more' }}</mat-icon>
+            </button>
+            @if (isExpanded(m.id)) {
+              <div class="submenu">
+                @for (c of m.children; track c.id) {
+                  <a
+                    class="menu-item sub"
+                    [routerLink]="c.ruta"
+                    routerLinkActive="active"
+                    (click)="cerrarSidebarMovil()"
+                  >
+                    <mat-icon class="menu-icon">{{ c.icono || 'chevron_right' }}</mat-icon>
+                    <span class="menu-label">{{ c.nombre }}</span>
+                  </a>
+                }
+              </div>
+            }
+          </div>
+        } @else {
+          <a
+            class="menu-item"
+            [routerLink]="m.ruta"
+            routerLinkActive="active"
+            (click)="cerrarSidebarMovil()"
+          >
+            <mat-icon class="menu-icon">{{ m.icono || 'circle' }}</mat-icon>
+            <span class="menu-label">{{ m.nombre }}</span>
+          </a>
+        }
+      }
+      @if (!menus().length) {
+        <div class="empty-menu">Sin menús asignados</div>
+      }
+    </nav>
+
+    <div class="sidebar-footer">SIRSE &copy; 2026 · HMC</div>
+  </aside>
+
+  <!-- ===== Main ===== -->
+  <div class="main">
+    <header class="topbar">
+      <button mat-icon-button class="toggle-btn" (click)="toggleSidebar()" aria-label="Menú">
+        <mat-icon>menu</mat-icon>
+      </button>
+      <div class="topbar-title">
+        Registro Diario de Supervisión de Enfermería
+      </div>
+      <div class="spacer"></div>
+      <button
+        mat-icon-button
+        class="notif-btn"
+        [matMenuTriggerFor]="notifMenu"
+        aria-label="Notificaciones de infectos"
+        (menuOpened)="cargarNotificaciones()"
+      >
+        <mat-icon
+          [matBadge]="pendientes() > 9 ? '9+' : pendientes()"
+          [matBadgeHidden]="pendientes() === 0"
+          matBadgeColor="warn"
+          matBadgeSize="small"
+        >notifications</mat-icon>
+      </button>
+      <mat-menu #notifMenu="matMenu" class="notif-menu-panel" xPosition="before">
+        <div class="notif-panel" (click)="$event.stopPropagation()">
+          <div class="notif-head">
+            <mat-icon>coronavirus</mat-icon>
+            <span>Infectos reportados</span>
+            @if (pendientes() > 0) {
+              <span class="notif-count">{{ pendientes() }} nueva(s)</span>
+            }
+          </div>
+          @if (cargandoNotificaciones()) {
+            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+          }
+          @if (!notificaciones().length && !cargandoNotificaciones()) {
+            <div class="notif-empty">No hay notificaciones de infectos</div>
+          } @else {
+            <div class="notif-list">
+              @for (n of notificaciones(); track n.id) {
+                <button type="button" class="notif-item" [class.unread]="!n.leido" (click)="abrirNotificacion(n)">
+                  <div class="notif-item-top">
+                    <strong>{{ n.uuhh }}</strong>
+                    <span class="notif-turno turno-{{ n.turno | lowercase }}">Turno {{ n.turno }}</span>
+                  </div>
+                  <div class="notif-item-meta">
+                    {{ areaEtiqueta(n.area) }} · {{ turnoEtiqueta(n.turno) }} · {{ n.fecha }}
+                  </div>
+                  <div class="notif-item-body">{{ n.resumenInfectos }}</div>
+                  @if (!n.leido) {
+                    <span class="notif-new">Nuevo</span>
+                  }
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </mat-menu>
+      <button mat-button class="user-btn" [matMenuTriggerFor]="userMenu">
+        <span class="avatar">{{ initials() }}</span>
+        <span class="user-info">
+          <span class="user-name">{{ user?.fullname || user?.username }}</span>
+          <span class="user-role">{{ user?.username }}</span>
+        </span>
+        <mat-icon>arrow_drop_down</mat-icon>
+      </button>
+      <mat-menu #userMenu="matMenu">
+        <button mat-menu-item (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          <span>Cerrar sesión</span>
+        </button>
+      </mat-menu>
+    </header>
+
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

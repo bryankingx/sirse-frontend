@@ -1,0 +1,260 @@
+<div class="form-shell">
+  <div class="form-header">
+    <button mat-stroked-button type="button" class="btn-volver" (click)="volver.emit()">
+      <mat-icon>arrow_back</mat-icon>
+      {{ conTurnoIntegrado() || sinTurno ? 'Unidades' : 'Turnos' }}
+    </button>
+    <div class="unit-badge">
+      <span class="code">PACIENTES</span>
+      <span class="desc">
+        @if (conTurnoIntegrado()) {
+          Área de {{ tituloArea() }} — reporte del día {{ fechaReporte }}
+        } @else if (sinTurno) {
+          Área de {{ tituloArea() }} — llenado general del {{ fechaReporte }}
+        } @else {
+          Turno {{ turno }} — {{ turnoLabel() }}
+        }
+      </span>
+    </div>
+    <div class="spacer"></div>
+    <label class="date-label">
+      <span>Fecha del reporte</span>
+      <input type="date" [value]="fechaReporte" (change)="cambiarFecha($event)" />
+    </label>
+  </div>
+
+  @if (conTurnoIntegrado()) {
+    <div class="turno-bar">
+      <span class="turno-label">Turno del reporte — {{ fechaReporte }}</span>
+      <div class="turno-btns">
+        @for (t of turnosDisponibles(); track t.value) {
+          <button
+            type="button"
+            class="turno-btn"
+            [class.turno-m]="t.value === 'M'"
+            [class.turno-t]="t.value === 'T'"
+            [class.turno-n]="t.value === 'N'"
+            [class.turno-7]="t.value === '7'"
+            [class.active]="turnoSeleccionado() === t.value"
+            [class.con-datos]="turnoTieneDatos(t.value)"
+            (click)="seleccionarTurno(t.value)"
+          >
+            <strong>{{ t.label }}</strong>
+            <small>{{ t.desc }}</small>
+            @if (turnoTieneDatos(t.value)) {
+              <span class="turno-badge">Registrado</span>
+            }
+          </button>
+        }
+      </div>
+      @if (tieneDatos()) {
+        <div class="estado-cargado">
+          <mat-icon>cloud_done</mat-icon>
+          Datos cargados del turno {{ turnoLabel() }} — visible para todos los usuarios
+        </div>
+      } @else {
+        <div class="estado-nuevo">
+          <mat-icon>note_add</mat-icon>
+          Sin registro para este turno — inicia en cero para la fecha {{ fechaReporte }}
+        </div>
+      }
+      <span class="turno-hint">Reporte diario por turno: Mañana (M), Tarde (T), Noche (N)</span>
+    </div>
+  }
+
+  @if (sinTurno) {
+    <div class="fecha-info pacientes-info">
+      <mat-icon>info</mat-icon>
+      <span>
+        Registro único por fecha. Los pacientes reportados aplican al día completo, sin división por turno M/T/N.
+      </span>
+    </div>
+  }
+
+  @if (cargando()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  <div class="form-body">
+    <!-- Formulario de ingreso -->
+    <section class="ingreso-section" [formGroup]="ingresoForm">
+      <div class="section-head">
+        <mat-icon>person_add</mat-icon>
+        <h3>Registrar paciente</h3>
+      </div>
+      <p class="section-hint">
+        @if (conTurnoIntegrado()) {
+          Seleccione un paciente y complete UUHH, cama y diagnóstico para el turno {{ turnoSeleccionado() }} ({{ turnoLabel() }}).
+        } @else {
+          Seleccione un paciente y complete los datos del reporte.
+        }
+      </p>
+
+      <div class="ingreso-grid desktop-ingreso">
+        <mat-form-field appearance="outline" class="uuhh-field">
+          <mat-label>UUHH</mat-label>
+          <input
+            matInput
+            formControlName="uuhh"
+            [matAutocomplete]="autoUuhh"
+            placeholder="Buscar unidad..."
+            (focus)="onUuhhFocus()"
+          />
+          <mat-icon matSuffix>search</mat-icon>
+          <mat-autocomplete #autoUuhh="matAutocomplete">
+            @for (a of acronimosFiltrados(); track a.id) {
+              <mat-option [value]="a.uuhh">
+                <span class="acronimo-op">
+                  <strong>{{ a.uuhh }}</strong>
+                  <span class="acronimo-op-desc">{{ a.uuhhdesc }}</span>
+                  <span class="acronimo-op-tipo">{{ a.tipo }}</span>
+                </span>
+              </mat-option>
+            }
+            @if (!acronimosFiltrados().length) {
+              <mat-option disabled>Sin coincidencias — escriba código o descripción</mat-option>
+            }
+          </mat-autocomplete>
+          <mat-hint>Escriba y seleccione de Medicina o Cirugía</mat-hint>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Cama</mat-label>
+          <input matInput formControlName="cama" />
+        </mat-form-field>
+        <div class="fingreso-row">
+          <mat-form-field appearance="outline">
+            <mat-label>F. Ingreso</mat-label>
+            <input matInput type="date" formControlName="fechaIngreso" />
+          </mat-form-field>
+          <button mat-flat-button type="button" class="btn-paciente" (click)="abrirCatalogoPacientes()">
+            <mat-icon>person_search</mat-icon>
+            Nuevo paciente
+          </button>
+        </div>
+        <mat-form-field appearance="outline">
+          <mat-label>Grado</mat-label>
+          <input matInput formControlName="grado" readonly />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="span-2">
+          <mat-label>Apellidos y nombres</mat-label>
+          <input matInput formControlName="apellidosNombres" readonly />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Edad</mat-label>
+          <input matInput type="number" formControlName="edad" readonly />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="span-full">
+          <mat-label>Diagnóstico médico</mat-label>
+          <textarea matInput rows="2" formControlName="diagnosticoMedico"></textarea>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="span-full">
+          <mat-label>Observaciones</mat-label>
+          <textarea matInput rows="2" formControlName="observaciones"></textarea>
+        </mat-form-field>
+      </div>
+
+      <div class="ingreso-actions">
+        <button
+          mat-flat-button
+          type="button"
+          class="btn-registrar"
+          [disabled]="guardando()"
+          (click)="registrarPacienteTurno()"
+        >
+          @if (guardando()) {
+            Registrando…
+          } @else if (sinTurno) {
+            Registrar paciente
+          } @else {
+            Registrar paciente del turno
+          }
+        </button>
+      </div>
+    </section>
+
+    <!-- Lista de pacientes -->
+    <section class="lista-section">
+      <div class="toolbar">
+        <div class="toolbar-info">
+          <mat-icon>groups</mat-icon>
+          <span>
+            {{ pacientesLista().length }} paciente(s) en la lista
+            @if (!sinTurno) {
+              — Turno {{ turnoEfectivo() }}
+            }
+            · {{ fechaReporte }}
+          </span>
+        </div>
+      </div>
+
+      @if (!pacientesLista().length) {
+        <div class="lista-vacia">
+          <mat-icon>inbox</mat-icon>
+          <span>No hay pacientes en la lista. Use el formulario superior para agregar.</span>
+        </div>
+      } @else {
+        <div class="tabla-wrap desktop-only">
+          <table class="pacientes-table lista-readonly">
+            <thead>
+              <tr>
+                <th class="col-num">#</th>
+                <th class="col-uuhh">UUHH</th>
+                <th class="col-cama">CAMA</th>
+                <th class="col-fing">F.ING</th>
+                <th class="col-gd">GRADO</th>
+                <th class="col-nombre">APELLIDOS Y NOMBRES</th>
+                <th class="col-edad">EDAD</th>
+                <th class="col-dx">DIAGNÓSTICO MÉDICO</th>
+                <th class="col-obs">OBSERVACIONES</th>
+                <th class="col-acc"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of pacientesLista(); track i; let i = $index) {
+                <tr>
+                  <td class="col-num">{{ i + 1 }}</td>
+                  <td>{{ valorCampo(p, 'uuhh') }}</td>
+                  <td>{{ valorCampo(p, 'cama') }}</td>
+                  <td>{{ valorCampo(p, 'fechaIngreso') }}</td>
+                  <td class="text-center">{{ valorCampo(p, 'grado') }}</td>
+                  <td>{{ valorCampo(p, 'apellidosNombres') }}</td>
+                  <td class="text-center">{{ valorCampo(p, 'edad') }}</td>
+                  <td>{{ valorCampo(p, 'diagnosticoMedico') }}</td>
+                  <td>{{ valorCampo(p, 'observaciones') }}</td>
+                  <td class="col-acc">
+                    <button mat-icon-button type="button" color="warn" (click)="eliminarFila(i)" aria-label="Eliminar">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mobile-only">
+          @for (p of pacientesLista(); track i; let i = $index) {
+            <div class="paciente-card lista-card">
+              <div class="card-head">
+                <span class="card-num">Paciente {{ i + 1 }}</span>
+                <button mat-icon-button type="button" color="warn" (click)="eliminarFila(i)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+              <dl class="lista-dl">
+                <div><dt>UUHH</dt><dd>{{ valorCampo(p, 'uuhh') }}</dd></div>
+                <div><dt>Cama</dt><dd>{{ valorCampo(p, 'cama') }}</dd></div>
+                <div><dt>F. Ingreso</dt><dd>{{ valorCampo(p, 'fechaIngreso') }}</dd></div>
+                <div><dt>Grado</dt><dd>{{ valorCampo(p, 'grado') }}</dd></div>
+                <div class="span-2"><dt>Nombres</dt><dd>{{ valorCampo(p, 'apellidosNombres') }}</dd></div>
+                <div><dt>Edad</dt><dd>{{ valorCampo(p, 'edad') }}</dd></div>
+                <div class="span-2"><dt>Diagnóstico</dt><dd>{{ valorCampo(p, 'diagnosticoMedico') }}</dd></div>
+                <div class="span-2"><dt>Observaciones</dt><dd>{{ valorCampo(p, 'observaciones') }}</dd></div>
+              </dl>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  </div>
+</div>

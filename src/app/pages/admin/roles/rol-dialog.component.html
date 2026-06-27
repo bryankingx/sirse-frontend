@@ -1,0 +1,75 @@
+<div class="dlg">
+  <div class="dlg-header">
+    <div class="dlg-icon"><mat-icon>verified_user</mat-icon></div>
+    <div>
+      <h2>{{ esNuevo ? 'Nuevo rol' : 'Editar rol' }}</h2>
+      <p class="dlg-sub">Perfil de acceso y menús permitidos.</p>
+    </div>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="guardar()">
+    <div class="dlg-body">
+      <div class="section-label"><mat-icon>badge</mat-icon> Datos del rol</div>
+
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>Nombre</mat-label>
+          <mat-icon matPrefix>shield</mat-icon>
+          <input matInput formControlName="nombre" style="text-transform: uppercase" />
+          <mat-error *ngIf="form.controls['nombre'].hasError('required')">Obligatorio</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Descripción</mat-label>
+          <input matInput formControlName="descripcion" />
+        </mat-form-field>
+      </div>
+
+      <div class="section-label"><mat-icon>checklist</mat-icon> Menús asignados</div>
+      <div class="assign-box">
+        @for (g of grupos; track $index) {
+          @if (g.parent) {
+            <div class="group-title">
+              <mat-checkbox
+                [checked]="isChecked(g.parent.id)"
+                (change)="toggleGrupo(g, $event.checked)"
+                color="primary"
+              >{{ g.parent.nombre }}</mat-checkbox>
+            </div>
+            @for (m of g.items; track m.id) {
+              <div class="sub-opt">
+                <mat-checkbox [checked]="isChecked(m.id)" (change)="toggle(m.id)" color="primary">
+                  {{ m.nombre }}
+                </mat-checkbox>
+              </div>
+            }
+          } @else {
+            @for (m of g.items; track m.id) {
+              <div>
+                <mat-checkbox [checked]="isChecked(m.id)" (change)="toggle(m.id)" color="primary">
+                  {{ m.nombre }}
+                </mat-checkbox>
+              </div>
+            }
+          }
+        }
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-text">
+          <span class="t">Habilitado</span>
+          <span class="s">Los usuarios con un rol inactivo pierden esos accesos.</span>
+        </div>
+        <div class="spacer"></div>
+        <mat-slide-toggle formControlName="enabled" color="primary"></mat-slide-toggle>
+      </div>
+    </div>
+
+    <div class="dlg-actions">
+      <button mat-flat-button type="button" class="btn-cerrar" (click)="cerrar()">Cancelar</button>
+      <button mat-flat-button type="submit" class="btn-primary" [disabled]="form.invalid || guardando">
+        <mat-icon>save</mat-icon>
+        {{ guardando ? 'Guardando...' : 'Guardar' }}
+      </button>
+    </div>
+  </form>
+</div>

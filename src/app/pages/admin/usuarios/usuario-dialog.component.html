@@ -1,0 +1,71 @@
+<div class="dlg">
+  <div class="dlg-header">
+    <div class="dlg-icon"><mat-icon>person</mat-icon></div>
+    <div>
+      <h2>{{ esNuevo ? 'Nuevo usuario' : 'Editar usuario' }}</h2>
+      <p class="dlg-sub">Datos de acceso y roles asignados.</p>
+    </div>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="guardar()">
+    <div class="dlg-body">
+      <div class="section-label"><mat-icon>account_circle</mat-icon> Datos de la cuenta</div>
+
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>Usuario</mat-label>
+          <mat-icon matPrefix>person</mat-icon>
+          <input matInput formControlName="username" (input)="toUpper()" />
+          <mat-error *ngIf="form.controls['username'].hasError('required')">Obligatorio</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Nombre completo</mat-label>
+          <mat-icon matPrefix>badge</mat-icon>
+          <input matInput formControlName="fullname" />
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>{{ esNuevo ? 'Contraseña' : 'Nueva contraseña (opcional)' }}</mat-label>
+        <mat-icon matPrefix>lock</mat-icon>
+        <input matInput [type]="ocultarPass ? 'password' : 'text'" formControlName="password" />
+        <button mat-icon-button matSuffix type="button" (click)="ocultarPass = !ocultarPass">
+          <mat-icon>{{ ocultarPass ? 'visibility' : 'visibility_off' }}</mat-icon>
+        </button>
+        <mat-error *ngIf="form.controls['password'].hasError('required')">Obligatorio</mat-error>
+        <mat-error *ngIf="form.controls['password'].hasError('minlength')">Mínimo 4 caracteres</mat-error>
+      </mat-form-field>
+      @if (!esNuevo) {
+        <div class="field-hint">Deja la contraseña vacía para mantener la actual.</div>
+      }
+
+      <div class="section-label"><mat-icon>verified_user</mat-icon> Roles</div>
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Roles asignados</mat-label>
+        <mat-icon matPrefix>group</mat-icon>
+        <mat-select formControlName="roleIds" multiple>
+          @for (r of data.roles; track r.id) {
+            <mat-option [value]="r.id">{{ r.nombre }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <div class="toggle-row">
+        <div class="toggle-text">
+          <span class="t">Habilitado</span>
+          <span class="s">Un usuario deshabilitado no podrá iniciar sesión.</span>
+        </div>
+        <div class="spacer"></div>
+        <mat-slide-toggle formControlName="enabled" color="primary"></mat-slide-toggle>
+      </div>
+    </div>
+
+    <div class="dlg-actions">
+      <button mat-flat-button type="button" class="btn-cerrar" (click)="cerrar()">Cancelar</button>
+      <button mat-flat-button type="submit" class="btn-primary" [disabled]="guardando">
+        <mat-icon>save</mat-icon>
+        {{ guardando ? 'Guardando...' : 'Guardar' }}
+      </button>
+    </div>
+  </form>
+</div>

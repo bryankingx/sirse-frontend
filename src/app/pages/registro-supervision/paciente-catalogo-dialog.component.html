@@ -1,0 +1,108 @@
+<div class="dlg catalogo-dlg">
+  <div class="dlg-header">
+    <div class="dlg-icon"><mat-icon>person_search</mat-icon></div>
+    <div>
+      <h2>Pacientes</h2>
+      <p class="dlg-sub">Busque, registre, edite o seleccione un paciente.</p>
+    </div>
+    <button mat-icon-button type="button" class="btn-close" (click)="cerrar()" aria-label="Cerrar">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  @if (modoForm() === 'lista') {
+    <div class="dlg-body">
+      <div class="toolbar-row">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Buscar por DNI o nombres</mat-label>
+          <input matInput [value]="buscar()" (input)="onBuscar($event)" />
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+        <button mat-flat-button type="button" class="btn-nuevo" (click)="nuevo()">
+          <mat-icon>person_add</mat-icon>
+          Nuevo paciente
+        </button>
+      </div>
+
+      @if (cargando()) {
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+      }
+
+      <div class="tabla-wrap">
+        @if (!pacientes().length && !cargando()) {
+          <div class="lista-vacia">
+            <mat-icon>inbox</mat-icon>
+            <span>No hay pacientes. Use «Nuevo paciente» para registrar uno.</span>
+          </div>
+        } @else {
+          <table class="pacientes-catalogo">
+            <thead>
+              <tr>
+                <th>DNI</th>
+                <th>Nombres completos</th>
+                <th>F. nacimiento</th>
+                <th>Grado</th>
+                <th class="col-acc">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of pacientes(); track p.id) {
+                <tr>
+                  <td>{{ p.dni }}</td>
+                  <td>{{ p.nombresCompletos }}</td>
+                  <td>{{ p.fechaNacimiento }}</td>
+                  <td>{{ p.grado || '—' }}</td>
+                  <td class="col-acc">
+                    <button mat-stroked-button type="button" class="btn-sel" (click)="seleccionar(p)">
+                      Seleccionar
+                    </button>
+                    <button mat-icon-button type="button" (click)="editar(p)" aria-label="Editar">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                    <button mat-icon-button type="button" color="warn" (click)="eliminar(p)" aria-label="Eliminar">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    </div>
+
+    <div class="dlg-actions">
+      <button mat-flat-button type="button" class="btn-cerrar" (click)="cerrar()">Cerrar</button>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="guardar()">
+      <div class="dlg-body">
+        <p class="form-title">{{ editando() ? 'Editar paciente' : 'Nuevo paciente' }}</p>
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>DNI</mat-label>
+            <input matInput formControlName="dni" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Grado</mat-label>
+            <input matInput formControlName="grado" placeholder="Ej. TE, MY, etc." />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="span-full">
+            <mat-label>Nombres completos</mat-label>
+            <input matInput formControlName="nombresCompletos" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Fecha de nacimiento</mat-label>
+            <input matInput type="date" formControlName="fechaNacimiento" />
+          </mat-form-field>
+        </div>
+      </div>
+      <div class="dlg-actions">
+        <button mat-flat-button type="button" class="btn-cerrar" (click)="volverLista()">Volver</button>
+        <button mat-flat-button type="submit" class="btn-primary" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : 'Guardar' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

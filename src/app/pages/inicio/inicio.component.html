@@ -1,0 +1,342 @@
+<div class="hero">
+  <div class="hero-icon">
+    <mat-icon>local_hospital</mat-icon>
+  </div>
+  <div class="hero-text">
+    <h1>Bienvenido, {{ user?.fullname || user?.username }}</h1>
+    <p>
+      Sistema de <strong>Registro Diario de Supervisión de Enfermería</strong> ·
+      Hospital Militar Central
+    </p>
+    <div class="roles">
+      @for (r of roles; track r) {
+        <span class="role-pill">{{ r }}</span>
+      }
+    </div>
+  </div>
+</div>
+
+<section class="dashboard-section">
+  <div class="dash-head">
+    <div>
+      <h2>Dashboard de supervisión</h2>
+      <p>Indicadores de Medicina y Cirugía: personal programado, pacientes, complementarios y asistencia</p>
+    </div>
+    <div class="filtros">
+      <div class="presets">
+        <button type="button" class="preset-btn" [class.active]="presetActivo() === '7d'" (click)="preset7d()">7 días</button>
+        <button type="button" class="preset-btn" [class.active]="presetActivo() === '30d'" (click)="preset30d()">30 días</button>
+        <button type="button" class="preset-btn" [class.active]="presetActivo() === 'mes'" (click)="presetMes()">Mes actual</button>
+      </div>
+      <label class="fecha-filtro">
+        <span>Desde</span>
+        <input type="date" [value]="fechaDesde()" (change)="cambiarDesde($event)" />
+      </label>
+      <label class="fecha-filtro">
+        <span>Hasta</span>
+        <input type="date" [value]="fechaHasta()" (change)="cambiarHasta($event)" />
+      </label>
+      <button mat-flat-button class="btn-aplicar" (click)="aplicarRango()">
+        <mat-icon>refresh</mat-icon>
+        Actualizar
+      </button>
+    </div>
+  </div>
+
+  @if (cargando()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  @if (dashboard(); as d) {
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <mat-icon>assignment</mat-icon>
+        <div>
+          <span class="kpi-val">{{ d.resumen.registrosSupervision }}</span>
+          <span class="kpi-lbl">Registros supervisión</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <mat-icon>support_agent</mat-icon>
+        <div>
+          <span class="kpi-val">{{ d.resumen.registrosAsistencia }}</span>
+          <span class="kpi-lbl">Registros asistencia</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <mat-icon>groups</mat-icon>
+        <div>
+          <span class="kpi-val">{{ d.resumen.pacientesReportados }}</span>
+          <span class="kpi-lbl">Pacientes reportados</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <mat-icon>calendar_today</mat-icon>
+        <div>
+          <span class="kpi-val">{{ d.resumen.diasConActividad }}</span>
+          <span class="kpi-lbl">Días con actividad</span>
+        </div>
+      </div>
+      <div class="kpi-card accent">
+        <mat-icon>hotel</mat-icon>
+        <div>
+          <span class="kpi-val">{{ d.supervision.totalPacientes }}</span>
+          <span class="kpi-lbl">Pacientes en camas (Σ turnos)</span>
+        </div>
+      </div>
+      <div class="kpi-card warn">
+        <mat-icon>warning</mat-icon>
+        <div>
+          <span class="kpi-val">{{ d.supervision.eventosAdversos }}</span>
+          <span class="kpi-lbl">Eventos adversos</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="areas-section">
+      <h3 class="section-title">
+        <mat-icon>compare</mat-icon>
+        Medicina vs Cirugía — lo más relevante
+      </h3>
+      <div class="areas-grid">
+        <div class="area-panel medicina">
+          <div class="area-head">
+            <mat-icon>medical_services</mat-icon>
+            <span>Área de Medicina</span>
+          </div>
+          <div class="area-stats">
+            <div class="area-stat">
+              <span class="area-val">{{ d.areas.registrosMedicina }}</span>
+              <span class="area-lbl">Consultorios registrados</span>
+            </div>
+            <div class="area-stat">
+              <span class="area-val">{{ d.areas.enfProgramadoMedicina }}</span>
+              <span class="area-lbl">Enfermeras programadas</span>
+            </div>
+            <div class="area-stat">
+              <span class="area-val">{{ d.areas.tcaProgramadoMedicina }}</span>
+              <span class="area-lbl">TCAS programados</span>
+            </div>
+            <div class="area-stat">
+              <span class="area-val">{{ d.areas.pacientesMedicina }}</span>
+              <span class="area-lbl">Pacientes reportados</span>
+            </div>
+            <div class="area-stat warn">
+              <span class="area-val">{{ d.areas.eventosMedicina }}</span>
+              <span class="area-lbl">Eventos adversos</span>
+            </div>
+            <div class="area-stat">
+              <span class="area-val">{{ d.areas.diasComplementariosMedicina }}</span>
+              <span class="area-lbl">Días complementarios</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="area-panel cirugia">
+          <div class="area-head">
+            <mat-icon>content_cut</mat-icon>
+            <span>Área de Cirugía</span>
+          </div>
+          <div class="area-stats">
+            <div class="area-stat">
+              <span class="area-val">{{ d.areas.registrosCirugia }}</span>
+              <span class="area-lbl">Consultorios registrados</span>
+            </div>
+            <div class="area-stat">
+              <span class="area-val">{{ d.areas.enfProgramadoCirugia }}</span>
+              <span class="area-lbl">Enfermeras programadas</span>
+            </div>
+            <div class="area-stat">
+              <span class="area-val">{{ d.areas.tcaProgramadoCirugia }}</span>
+              <span class="area-lbl">TCAS programados</span>
+            </div>
+            <div class="area-stat">
+              <span class="area-val">{{ d.areas.pacientesCirugia }}</span>
+              <span class="area-lbl">Pacientes reportados</span>
+            </div>
+            <div class="area-stat warn">
+              <span class="area-val">{{ d.areas.eventosCirugia }}</span>
+              <span class="area-lbl">Eventos adversos</span>
+            </div>
+            <div class="area-stat">
+              <span class="area-val">{{ d.areas.diasComplementariosCirugia }}</span>
+              <span class="area-lbl">Días complementarios</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="charts-grid areas-charts">
+      <div class="chart-card">
+        <h3>Personal programado por área</h3>
+        <p class="chart-sub">Suma de enfermeras (Jefe + Asistente) y TCAS en consultorios</p>
+        <div class="chart-wrap">
+          <apx-chart
+            [series]="chartPersonalAreas().series!"
+            [chart]="chartPersonalAreas().chart!"
+            [colors]="chartPersonalAreas().colors!"
+            [xaxis]="chartPersonalAreas().xaxis!"
+            [plotOptions]="chartPersonalAreas().plotOptions!"
+            [dataLabels]="chartPersonalAreas().dataLabels!"
+            [legend]="chartPersonalAreas().legend!"
+            [grid]="chartPersonalAreas().grid!"
+            [responsive]="chartPersonalAreas().responsive!"
+          ></apx-chart>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3>Pacientes reportados por área</h3>
+        <div class="chart-wrap">
+          <apx-chart
+            [series]="chartPacientesAreas().series!"
+            [chart]="chartPacientesAreas().chart!"
+            [labels]="chartPacientesAreas().labels!"
+            [colors]="chartPacientesAreas().colors!"
+            [legend]="chartPacientesAreas().legend!"
+            [plotOptions]="chartPacientesAreas().plotOptions!"
+            [dataLabels]="chartPacientesAreas().dataLabels!"
+            [responsive]="chartPacientesAreas().responsive!"
+          ></apx-chart>
+        </div>
+      </div>
+
+      <div class="chart-card wide">
+        <h3>Complementarios del período</h3>
+        <p class="chart-sub">Unidad Renal (Medicina) · Triaje, URPA y OPE. B4 (Cirugía)</p>
+        <div class="chart-wrap">
+          <apx-chart
+            [series]="chartComplementarios().series!"
+            [chart]="chartComplementarios().chart!"
+            [colors]="chartComplementarios().colors!"
+            [xaxis]="chartComplementarios().xaxis!"
+            [plotOptions]="chartComplementarios().plotOptions!"
+            [dataLabels]="chartComplementarios().dataLabels!"
+            [grid]="chartComplementarios().grid!"
+            [responsive]="chartComplementarios().responsive!"
+          ></apx-chart>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="section-title secondary">
+      <mat-icon>insights</mat-icon>
+      Tendencia y detalle general
+    </h3>
+
+    <div class="charts-grid">
+      <div class="chart-card wide">
+        <h3>Actividad diaria por módulo</h3>
+        <div class="chart-wrap">
+          <apx-chart
+            [series]="chartActividad().series!"
+            [chart]="chartActividad().chart!"
+            [colors]="chartActividad().colors!"
+            [xaxis]="chartActividad().xaxis!"
+            [yaxis]="chartActividad().yaxis!"
+            [stroke]="chartActividad().stroke!"
+            [fill]="chartActividad().fill!"
+            [legend]="chartActividad().legend!"
+            [dataLabels]="chartActividad().dataLabels!"
+            [grid]="chartActividad().grid!"
+            [responsive]="chartActividad().responsive!"
+          ></apx-chart>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3>Supervisión por área</h3>
+        <div class="chart-wrap">
+          <apx-chart
+            [series]="chartAreas().series!"
+            [chart]="chartAreas().chart!"
+            [labels]="chartAreas().labels!"
+            [colors]="chartAreas().colors!"
+            [legend]="chartAreas().legend!"
+            [plotOptions]="chartAreas().plotOptions!"
+            [dataLabels]="chartAreas().dataLabels!"
+            [responsive]="chartAreas().responsive!"
+          ></apx-chart>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3>Pacientes por turno</h3>
+        <div class="chart-wrap">
+          <apx-chart
+            [series]="chartPacientesTurno().series!"
+            [chart]="chartPacientesTurno().chart!"
+            [colors]="chartPacientesTurno().colors!"
+            [xaxis]="chartPacientesTurno().xaxis!"
+            [plotOptions]="chartPacientesTurno().plotOptions!"
+            [dataLabels]="chartPacientesTurno().dataLabels!"
+            [grid]="chartPacientesTurno().grid!"
+            [responsive]="chartPacientesTurno().responsive!"
+          ></apx-chart>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3>Eventos adversos</h3>
+        <div class="chart-wrap">
+          <apx-chart
+            [series]="chartEventos().series!"
+            [chart]="chartEventos().chart!"
+            [colors]="chartEventos().colors!"
+            [xaxis]="chartEventos().xaxis!"
+            [yaxis]="chartEventos().yaxis!"
+            [plotOptions]="chartEventos().plotOptions!"
+            [dataLabels]="chartEventos().dataLabels!"
+            [grid]="chartEventos().grid!"
+            [responsive]="chartEventos().responsive!"
+          ></apx-chart>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3>Asistencia de personal</h3>
+        <div class="chart-wrap">
+          <apx-chart
+            [series]="chartAsistencia().series!"
+            [chart]="chartAsistencia().chart!"
+            [colors]="chartAsistencia().colors!"
+            [xaxis]="chartAsistencia().xaxis!"
+            [plotOptions]="chartAsistencia().plotOptions!"
+            [grid]="chartAsistencia().grid!"
+            [responsive]="chartAsistencia().responsive!"
+          ></apx-chart>
+        </div>
+      </div>
+
+      @if (d.pacientes.topUuhh.length) {
+        <div class="chart-card wide">
+          <h3>Top UUHH — pacientes reportados</h3>
+          <div class="chart-wrap">
+            <apx-chart
+              [series]="chartTopUuhh().series!"
+              [chart]="chartTopUuhh().chart!"
+              [colors]="chartTopUuhh().colors!"
+              [xaxis]="chartTopUuhh().xaxis!"
+              [plotOptions]="chartTopUuhh().plotOptions!"
+              [dataLabels]="chartTopUuhh().dataLabels!"
+              [grid]="chartTopUuhh().grid!"
+              [tooltip]="chartTopUuhh().tooltip!"
+              [responsive]="chartTopUuhh().responsive!"
+            ></apx-chart>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="rango-info">
+      <mat-icon>date_range</mat-icon>
+      <span>Datos del {{ d.fechaDesde }} al {{ d.fechaHasta }}</span>
+    </div>
+  } @else if (!cargando()) {
+    <div class="empty-dash">
+      <mat-icon>insights</mat-icon>
+      <p>No hay datos para el rango seleccionado. Registre información en los módulos de supervisión.</p>
+    </div>
+  }
+</section>

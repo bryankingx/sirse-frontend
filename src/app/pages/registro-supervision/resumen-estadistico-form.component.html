@@ -1,0 +1,154 @@
+<div class="form-shell">
+  <div class="form-header">
+    <button mat-stroked-button type="button" class="btn-volver" (click)="volver.emit()">
+      <mat-icon>arrow_back</mat-icon>
+      Áreas
+    </button>
+    <div class="unit-badge">
+      <span class="code">RESUMEN ESTADÍSTICO</span>
+      <span class="desc">Fuente rondas de supervisión Medicina y Cirugía · Turno 7am</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="filtros-header">
+      <label class="date-label">
+        <span>Desde</span>
+        <input type="date" [value]="fechaDesde()" (change)="cambiarDesde($event)" />
+      </label>
+      <label class="date-label">
+        <span>Hasta</span>
+        <input type="date" [value]="fechaHasta()" (change)="cambiarHasta($event)" />
+      </label>
+      <button mat-stroked-button type="button" class="btn-hoy" (click)="presetHoy()">Hoy</button>
+      <button mat-flat-button type="button" class="btn-aplicar" (click)="aplicarFiltros()">
+        <mat-icon>refresh</mat-icon>
+        Actualizar
+      </button>
+      @if (resumen()) {
+        <button mat-flat-button type="button" class="btn-pdf" (click)="imprimirPdf()">
+          <mat-icon>print</mat-icon>
+          PDF
+        </button>
+        <button mat-stroked-button type="button" class="btn-excel" (click)="exportarExcel()">
+          <mat-icon>table_view</mat-icon>
+          Excel
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="fecha-info">
+    <mat-icon>info</mat-icon>
+    <span>
+      Consolidado de <strong>Medicina</strong> y <strong>Cirugía</strong> exclusivamente del turno
+      <strong>7am</strong> ({{ turnoLabel() }}) entre {{ fechaDesde() }} y {{ fechaHasta() }}.
+      Incluye rondas de supervisión, complementarios y reporte diario de cirugía registrados a las 7am.
+    </span>
+  </div>
+
+  @if (cargando()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  @if (resumen(); as r) {
+    <div class="resumen-body">
+      <h2 class="resumen-titulo">RESUMEN ESTADÍSTICO FUENTE RONDAS DE SUPERVISIÓN MEDICINA Y CIRUGÍA</h2>
+      <p class="resumen-sub">
+        Turno 7am · Del {{ r.fechaDesde }} al {{ r.fechaHasta }}
+      </p>
+
+      <div class="columnas-grid">
+        <div class="col-bloque">
+          <h3>MOVIMIENTO DE PACIENTES</h3>
+          <table class="resumen-tabla">
+            <tbody>
+              @for (c of movimiento; track c.key) {
+                <tr>
+                  <td class="lbl">{{ c.label }}</td>
+                  <td class="val">{{ mostrar(valor(c.key)) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="col-bloque">
+          <h3>GRADO DE DEPENDENCIA / RENDIMIENTO</h3>
+          <table class="resumen-tabla">
+            <tbody>
+              @for (c of dependencia; track c.key) {
+                <tr>
+                  <td class="lbl">{{ c.label }}</td>
+                  <td class="val">{{ mostrar(valor(c.key)) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="col-bloque">
+          <h3>NÚMERO DE ATENCIONES</h3>
+          <table class="resumen-tabla">
+            <tbody>
+              @for (c of atenciones; track c.key) {
+                <tr>
+                  <td class="lbl">{{ c.label }}</td>
+                  <td class="val">{{ mostrar(valor(c.key)) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="col-bloque">
+          <h3>INDICADORES</h3>
+          <table class="resumen-tabla">
+            <tbody>
+              @for (c of indicadores; track c.key) {
+                <tr>
+                  <td class="lbl">{{ c.label }}</td>
+                  <td class="val">{{ mostrar(valor(c.key)) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="infecto-block">
+        <h3>NÚMERO DE PACIENTES CON ENFERMEDADES INFECTOCONTAGIOSAS</h3>
+        <div class="tabla-scroll">
+          <table class="infecto-tabla infecto-tabla-export">
+            <thead>
+              <tr>
+                @for (col of infectoColumnas; track col.label) {
+                  <th colspan="2">{{ col.label }}</th>
+                }
+              </tr>
+              <tr>
+                @for (col of infectoColumnas; track col.label) {
+                  <th>UUHH</th>
+                  <th>Nº</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (f of filasInfectos(); track $index) {
+                <tr [class.fila-total]="f.uuhh === 'TOTAL'">
+                  @for (col of infectoColumnas; track col.key) {
+                    <td>{{ f.uuhh === 'TOTAL' ? 'TOTAL' : f.uuhh }}</td>
+                    <td>{{ mostrar(f[col.key]) }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  } @else if (!cargando()) {
+    <div class="empty-resumen">
+      <mat-icon>insights</mat-icon>
+      <p>No hay datos para el rango seleccionado (turno 7am).</p>
+    </div>
+  }
+</div>

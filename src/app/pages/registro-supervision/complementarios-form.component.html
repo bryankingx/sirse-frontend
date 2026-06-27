@@ -1,0 +1,140 @@
+<div class="form-shell">
+  <div class="form-header">
+    <button mat-stroked-button type="button" class="btn-volver" (click)="volver.emit()">
+      <mat-icon>arrow_back</mat-icon>
+      Unidades
+    </button>
+    <div class="unit-badge">
+      <span class="code">COMPLEMENTARIOS</span>
+      <span class="desc">Área de Medicina — reporte del día {{ fechaReporte }}</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="meta-row">
+      <label class="date-label">
+        <span>Fecha del reporte</span>
+        <input type="date" [value]="fechaReporte" (change)="cambiarFecha($event)" />
+      </label>
+    </div>
+  </div>
+
+  <div class="fecha-info complementarios-info">
+    <mat-icon>info</mat-icon>
+    <span>
+      Registro del reporte diario de Medicina para el {{ fechaReporte }}. Aplica al día completo, sin división por turno M/T/N.
+    </span>
+  </div>
+
+  @if (tieneDatos()) {
+    <div class="estado-cargado complementarios-estado">
+      <mat-icon>cloud_done</mat-icon>
+      Datos cargados para el {{ fechaReporte }} — visible para todos los usuarios
+    </div>
+  } @else if (!cargando()) {
+    <div class="estado-nuevo complementarios-estado">
+      <mat-icon>note_add</mat-icon>
+      Sin registro para esta fecha — complete el formulario general
+    </div>
+  }
+
+  @if (cargando()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="guardar()">
+    <section class="form-section">
+      <div class="section-head">
+        <mat-icon>water_drop</mat-icon>
+        <h3>Unidad Renal</h3>
+      </div>
+      <p class="sub-label">Turnos</p>
+      <div class="field-grid cols-4">
+        <mat-form-field appearance="outline">
+          <mat-label>1°</mat-label>
+          <input matInput type="number" min="0" formControlName="renalTurno1" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>2°</mat-label>
+          <input matInput type="number" min="0" formControlName="renalTurno2" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>3°</mat-label>
+          <input matInput type="number" min="0" formControlName="renalTurno3" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="total-field">
+          <mat-label>Total</mat-label>
+          <input matInput type="number" [value]="renalTotal()" readonly />
+        </mat-form-field>
+      </div>
+      <app-personal-programado-turnos [form]="form" prefix="renal"></app-personal-programado-turnos>
+    </section>
+
+    <section class="form-section">
+      <div class="section-head">
+        <mat-icon>local_hospital</mat-icon>
+        <h3>Atención y procedimientos</h3>
+      </div>
+      <div class="field-grid cols-2">
+        <mat-form-field appearance="outline">
+          <mat-label>Atención Amb. A41</mat-label>
+          <input matInput type="number" min="0" formControlName="atencionAmbA41" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Electroplexias C-5</mat-label>
+          <input matInput type="number" min="0" formControlName="electroplexiasC5" />
+        </mat-form-field>
+      </div>
+      <p class="sub-label">N° Inyct. Ambult. C-5</p>
+      <div class="field-grid cols-1 narrow-field">
+        <mat-form-field appearance="outline">
+          <mat-label>Cantidad</mat-label>
+          <input matInput type="number" min="0" formControlName="inyctAmbultC5" />
+        </mat-form-field>
+      </div>
+      <div class="field-grid full-width">
+        <mat-form-field appearance="outline">
+          <mat-label>Observaciones</mat-label>
+          <textarea matInput rows="3" formControlName="inyctAmbultC5Obs"></textarea>
+        </mat-form-field>
+      </div>
+    </section>
+
+    <section class="form-section">
+      <div class="section-head">
+        <mat-icon>description</mat-icon>
+        <h3>CCEE</h3>
+      </div>
+      <div class="field-grid full-width">
+        <mat-form-field appearance="outline">
+          <mat-label>CCEE</mat-label>
+          <textarea matInput rows="4" formControlName="ccee"></textarea>
+        </mat-form-field>
+      </div>
+      <app-personal-programado-turnos [form]="form" prefix="ccee"></app-personal-programado-turnos>
+    </section>
+
+    @if (auditInfo()) {
+      <div class="audit-bar">
+        <mat-icon>history</mat-icon>
+        <span>Registrado por: <strong>{{ auditInfo()?.createdBy || '—' }}</strong></span>
+        <span>·</span>
+        <span>Última edición: <strong>{{ auditInfo()?.updatedBy || '—' }}</strong></span>
+      </div>
+    } @else if (!cargando()) {
+      <div class="audit-bar audit-nuevo">
+        <mat-icon>person_add</mat-icon>
+        <span>Nuevo registro — al guardar quedará visible para todos los supervisores</span>
+      </div>
+    }
+
+    <div class="form-actions">
+      <button mat-flat-button type="submit" class="btn-primary" [disabled]="guardando()">
+        @if (guardando()) {
+          Guardando...
+        } @else {
+          <mat-icon>save</mat-icon>
+          Guardar complementarios
+        }
+      </button>
+    </div>
+  </form>
+</div>

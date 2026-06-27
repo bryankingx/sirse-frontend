@@ -1,0 +1,213 @@
+<div class="form-shell">
+  <div class="form-header">
+    <button mat-stroked-button type="button" class="btn-volver" (click)="volver.emit()">
+      <mat-icon>arrow_back</mat-icon>
+      Unidades
+    </button>
+    <div class="unit-badge">
+      <span class="code">COMPLEMENTARIOS</span>
+      <span class="desc">Área de Cirugía — reporte del día {{ fechaReporte }}</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="meta-row">
+      <label class="date-label">
+        <span>Fecha del reporte</span>
+        <input type="date" [value]="fechaReporte" (change)="cambiarFecha($event)" />
+      </label>
+    </div>
+  </div>
+
+  <div class="fecha-info complementarios-info">
+    <mat-icon>info</mat-icon>
+    <span>
+      Registro del reporte diario de Cirugía para el {{ fechaReporte }}. Aplica al día completo (C1, TRIAJE, B4, URPA).
+      Los totales de <strong>N° Proc. C-1</strong> y <strong>TRIAJE</strong> se calculan automáticamente.
+    </span>
+  </div>
+
+  @if (tieneDatos()) {
+    <div class="estado-cargado complementarios-estado">
+      <mat-icon>cloud_done</mat-icon>
+      Datos cargados para el {{ fechaReporte }} — visible para todos los usuarios
+    </div>
+  } @else if (!cargando()) {
+    <div class="estado-nuevo complementarios-estado">
+      <mat-icon>note_add</mat-icon>
+      Sin registro para esta fecha — complete el formulario general
+    </div>
+  }
+
+  @if (cargando()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="guardar()">
+    <section class="form-section">
+      <div class="section-head">
+        <mat-icon>local_hospital</mat-icon>
+        <h3>C1</h3>
+      </div>
+      <p class="sub-label">Shock Trauma</p>
+      <div class="field-grid cols-4">
+        <mat-form-field appearance="outline"><mat-label>7am</mat-label><input matInput type="number" min="0" formControlName="c1ShockTrauma7am" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>M</mat-label><input matInput type="number" min="0" formControlName="c1ShockTraumaM" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>T</mat-label><input matInput type="number" min="0" formControlName="c1ShockTraumaT" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>N</mat-label><input matInput type="number" min="0" formControlName="c1ShockTraumaN" /></mat-form-field>
+      </div>
+      <p class="sub-label">Tópico</p>
+      <div class="field-grid cols-4">
+        <mat-form-field appearance="outline"><mat-label>7am</mat-label><input matInput type="number" min="0" formControlName="c1Topico7am" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>M</mat-label><input matInput type="number" min="0" formControlName="c1TopicoM" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>T</mat-label><input matInput type="number" min="0" formControlName="c1TopicoT" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>N</mat-label><input matInput type="number" min="0" formControlName="c1TopicoN" /></mat-form-field>
+      </div>
+      <p class="sub-label">Rotonda</p>
+      <div class="field-grid cols-4">
+        <mat-form-field appearance="outline"><mat-label>7am</mat-label><input matInput type="number" min="0" formControlName="c1Rotonda7am" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>M</mat-label><input matInput type="number" min="0" formControlName="c1RotondaM" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>T</mat-label><input matInput type="number" min="0" formControlName="c1RotondaT" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>N</mat-label><input matInput type="number" min="0" formControlName="c1RotondaN" /></mat-form-field>
+      </div>
+      <p class="sub-label">Aislados</p>
+      <div class="field-grid cols-4">
+        <mat-form-field appearance="outline"><mat-label>7am</mat-label><input matInput type="number" min="0" formControlName="c1Aislados7am" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>M</mat-label><input matInput type="number" min="0" formControlName="c1AisladosM" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>T</mat-label><input matInput type="number" min="0" formControlName="c1AisladosT" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>N</mat-label><input matInput type="number" min="0" formControlName="c1AisladosN" /></mat-form-field>
+      </div>
+      <p class="sub-label">N° Proc. C-1</p>
+      <div class="field-grid cols-4">
+        <mat-form-field appearance="outline"><mat-label>M</mat-label><input matInput type="number" min="0" formControlName="c1NumProcM" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>T</mat-label><input matInput type="number" min="0" formControlName="c1NumProcT" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>N</mat-label><input matInput type="number" min="0" formControlName="c1NumProcN" /></mat-form-field>
+        <mat-form-field appearance="outline" class="total-field">
+          <mat-label>Total</mat-label>
+          <input matInput type="number" [value]="c1NumProcTotal()" readonly />
+        </mat-form-field>
+      </div>
+      <app-personal-programado-turnos [form]="form" prefix="c1"></app-personal-programado-turnos>
+    </section>
+
+    <section class="form-section">
+      <div class="section-head">
+        <mat-icon>emergency</mat-icon>
+        <h3>TRIAJE</h3>
+      </div>
+      <div class="field-grid cols-5">
+        <mat-form-field appearance="outline"><mat-label>7am</mat-label><input matInput type="number" min="0" formControlName="triaje7am" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>M</mat-label><input matInput type="number" min="0" formControlName="triajeM" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>T</mat-label><input matInput type="number" min="0" formControlName="triajeT" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>N</mat-label><input matInput type="number" min="0" formControlName="triajeN" /></mat-form-field>
+        <mat-form-field appearance="outline" class="total-field">
+          <mat-label>Total</mat-label>
+          <input matInput type="number" [value]="triajeTotal()" readonly />
+        </mat-form-field>
+      </div>
+      <div class="field-grid full-width">
+        <mat-form-field appearance="outline">
+          <mat-label>Observación de triaje</mat-label>
+          <textarea matInput rows="3" formControlName="triajeObservacion"></textarea>
+        </mat-form-field>
+      </div>
+      <app-personal-programado-turnos [form]="form" prefix="triaje"></app-personal-programado-turnos>
+    </section>
+
+    <section class="form-section">
+      <div class="section-head">
+        <mat-icon>description</mat-icon>
+        <h3>B02</h3>
+      </div>
+      <div class="field-grid full-width">
+        <mat-form-field appearance="outline">
+          <mat-label>B02</mat-label>
+          <textarea matInput rows="2" formControlName="b02"></textarea>
+        </mat-form-field>
+      </div>
+      <app-personal-programado-turnos [form]="form" prefix="b02"></app-personal-programado-turnos>
+    </section>
+
+    <section class="form-section">
+      <div class="section-head">
+        <mat-icon>medical_services</mat-icon>
+        <h3>B4</h3>
+      </div>
+      <p class="sub-label">OPE. Programadas</p>
+      <div class="field-grid cols-4">
+        <mat-form-field appearance="outline"><mat-label>7am</mat-label><input matInput type="number" min="0" formControlName="b4OpeProgramadas7am" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>M</mat-label><input matInput type="number" min="0" formControlName="b4OpeProgramadasM" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>T</mat-label><input matInput type="number" min="0" formControlName="b4OpeProgramadasT" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>N</mat-label><input matInput type="number" min="0" formControlName="b4OpeProgramadasN" /></mat-form-field>
+      </div>
+      <p class="sub-label">OP. Susp</p>
+      <div class="field-grid cols-3">
+        <mat-form-field appearance="outline"><mat-label>M</mat-label><input matInput type="number" min="0" formControlName="b4OpSuspM" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>T</mat-label><input matInput type="number" min="0" formControlName="b4OpSuspT" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>N</mat-label><input matInput type="number" min="0" formControlName="b4OpSuspN" /></mat-form-field>
+      </div>
+      <div class="field-grid full-width">
+        <mat-form-field appearance="outline">
+          <mat-label>Observación OP. Susp</mat-label>
+          <textarea matInput rows="3" formControlName="b4OpSuspObservacion"></textarea>
+        </mat-form-field>
+      </div>
+      <p class="sub-label">OP. Emerg</p>
+      <div class="field-grid cols-3">
+        <mat-form-field appearance="outline"><mat-label>M</mat-label><input matInput type="number" min="0" formControlName="b4OpEmrgM" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>T</mat-label><input matInput type="number" min="0" formControlName="b4OpEmrgT" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>N</mat-label><input matInput type="number" min="0" formControlName="b4OpEmrgN" /></mat-form-field>
+      </div>
+      <div class="field-grid full-width">
+        <mat-form-field appearance="outline">
+          <mat-label>Observación OP. Emerg</mat-label>
+          <textarea matInput rows="3" formControlName="b4OpEmrgObservacion"></textarea>
+        </mat-form-field>
+      </div>
+      <app-personal-programado-turnos [form]="form" prefix="b4"></app-personal-programado-turnos>
+    </section>
+
+    <section class="form-section">
+      <div class="section-head">
+        <mat-icon>hotel</mat-icon>
+        <h3>URPA</h3>
+      </div>
+      <div class="field-grid cols-4">
+        <mat-form-field appearance="outline"><mat-label>7am</mat-label><input matInput type="number" min="0" formControlName="urpa7am" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>M</mat-label><input matInput type="number" min="0" formControlName="urpaM" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>T</mat-label><input matInput type="number" min="0" formControlName="urpaT" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>N</mat-label><input matInput type="number" min="0" formControlName="urpaN" /></mat-form-field>
+      </div>
+      <div class="field-grid full-width">
+        <mat-form-field appearance="outline">
+          <mat-label>Observación URPA</mat-label>
+          <textarea matInput rows="3" formControlName="urpaObservacion"></textarea>
+        </mat-form-field>
+      </div>
+      <app-personal-programado-turnos [form]="form" prefix="urpa"></app-personal-programado-turnos>
+    </section>
+
+    @if (auditInfo()) {
+      <div class="audit-bar">
+        <mat-icon>history</mat-icon>
+        <span>Registrado por: <strong>{{ auditInfo()?.createdBy || '—' }}</strong></span>
+        <span>·</span>
+        <span>Última edición: <strong>{{ auditInfo()?.updatedBy || '—' }}</strong></span>
+      </div>
+    } @else if (!cargando()) {
+      <div class="audit-bar audit-nuevo">
+        <mat-icon>person_add</mat-icon>
+        <span>Nuevo registro — al guardar quedará visible para todos los supervisores</span>
+      </div>
+    }
+
+    <div class="form-actions">
+      <button mat-flat-button type="submit" class="btn-primary" [disabled]="guardando()">
+        @if (guardando()) {
+          Guardando...
+        } @else {
+          <mat-icon>save</mat-icon>
+          Guardar complementarios
+        }
+      </button>
+    </div>
+  </form>
+</div>
